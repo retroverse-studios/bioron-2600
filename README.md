@@ -10,7 +10,7 @@ The sums are exact. Biorhythms have been tested, many times, and they do not wor
 
 ## The family
 
-BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600) and [ARCANON](https://github.com/retroverse-studios/arcanon-2600), which can be played now. [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600), [RUNON](https://github.com/retroverse-studios/runon-2600) and [SABLON](https://github.com/retroverse-studios/sablon-2600) are planned with it.
+BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600) and [HEXON](https://github.com/retroverse-studios/hexon-2600), which can be played now. [ESPERON](https://github.com/retroverse-studios/esperon-2600), [RUNON](https://github.com/retroverse-studios/runon-2600) and [SABLON](https://github.com/retroverse-studios/sablon-2600) are planned with it.
 
 ## The page
 
