@@ -3,7 +3,7 @@
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K banks
 ; of RAM. Room 0, in slice 0, asks for the two dates and counts the days. Room 1, in
 ; slice 3, is the chart, which has a kernel of its own in the fixed slice
-; (cart_fixed.inc). tools/data.py makes the pictures, the words and the tables.
+; (cart_fixed.inc), and slice 5 is the reading that goes under it. tools/data.py makes the pictures, the words and the tables.
 
         processor 6502
 
@@ -13,6 +13,9 @@ SL_PICS         = 1
 SL_WORDS        = 2
 SL_CHART        = 3             ; room 1: the chart
 SL_MOVES        = 4             ; and how its waves move
+SL_READ         = 5             ; the reading, under the chart
+SL_SAYS         = 6             ; and its words: 28 readings here, 28 in the next and 14 in the one after
+IN_SLICE        = 28
 RAM_CHART       = 1             ; the RAM bank its kernel reads: three pages of moves, and one of numbers
 RAM_KEEP        = 2             ; and the bank that keeps the two dates
 K_BORN          = 0             ; day, month, year of birth
@@ -63,6 +66,21 @@ ZPEND
         rorg $F000
         include "moves.inc"
         ECHO "slice 4, the waves:", [$F800 - *]d, "bytes free"
+
+        org SL_READ * $800
+        rorg $F000
+        include "read.inc"
+        ECHO "slice 5, the reading:", [$F800 - *]d, "bytes free"
+
+        org SL_SAYS * $800
+        rorg $F000
+        include "reading0.inc"
+        org [SL_SAYS+1] * $800
+        rorg $F000
+        include "reading1.inc"
+        org [SL_SAYS+2] * $800
+        rorg $F000
+        include "reading2.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

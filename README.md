@@ -4,7 +4,7 @@ Biorhythms for the Atari 2600. Enter a birthday and see three waves, for body, f
 
 **[Its page](https://bioron-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-30:** a first cartridge that can be played. It asks for a birthday and today's date, counts the days, and prints the chart. Readings, a title screen, two people on one chart and a code for a phone are to come. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** a first cartridge that can be played. It asks for a birthday and today's date, counts the days, prints the chart and reads any day on it. A title screen, two people on one chart and a code for a phone are to come. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
 
 The sums are exact. Biorhythms have been tested, many times, and they do not work. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
@@ -15,11 +15,11 @@ Build it, then open `build/bioron.bin` in [Stella](https://stella-emu.github.io/
     make
     stella -bs 3E build/bioron.bin
 
-The arrow keys are the stick and the space bar is fire. Up and down change a date, left and right move along it, and fire goes on. The chart runs down the screen like a paper printout, with today in the middle. A wave to the right is up and one to the left is down. Up and down move by a day, left and right by a month, and fire goes back to today. Hold fire to start again.
+The arrow keys are the stick and the space bar is fire. Up and down change a date, left and right move along it, and fire goes on. The chart runs down the screen like a paper printout, with today in the middle. A wave to the right is up and one to the left is down. Up and down move by a day, left and right by a month, and fire reads the day in the middle: a page for each wave, one for the three together, and one with two sums that are sure. After the last page, fire goes back to today. Hold fire to start again.
 
 ## How it is built
 
-A 32K cartridge of the 3E kind, on the studio's lab kit, which is copied into `kit/`. It needs [dasm](https://dasm-assembler.github.io/) and Python 3. On any one line of the screen each wave is in only one place, so each is a single moving dot of its own colour and nothing flickers. `tools/model.py` has the sums in Python. `make test` checks the cartridge against them.
+A 32K cartridge of the 3E kind, on the studio's lab kit, which is copied into `kit/`. It needs [dasm](https://dasm-assembler.github.io/) and Python 3. On any one line of the screen each wave is in only one place, so each is a single moving dot of its own colour and nothing flickers. `tools/model.py` has the sums in Python, `words/readings.txt` has the readings, and `python3 tools/reading.py 1977-09-11 2027-01-01` prints one. `make test` checks the cartridge against them.
 
 ## The family
 

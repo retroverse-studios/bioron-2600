@@ -41,6 +41,7 @@ ChWork  cmp #0
         sta rep
         sta head
         sta w
+        sta page
         rts
 .set    ldx step
         inc step
@@ -96,6 +97,8 @@ ChWork  cmp #0
         lda #NEAR               ; the number of the day already at the foot of it, which will be at the top. The rest come as the paper does
         ldx #126
         jsr Number
+        ldx #ALL_INKS
+        jsr FarRead
         lda #$FE                ; the date waits for the paper
         sta dl
         rts
@@ -104,11 +107,7 @@ ChWork  cmp #0
         beq .print
         dec step
         rts
-.print  ldx #6
-.i      lda ChInk,x
-        sta zc+Z_HEAD,x
-        dex
-        bpl .i
+.print  jsr Own
         lda #24
         sta goal
         lda #0
@@ -130,8 +129,22 @@ ChInput lda btnNew
         bmi .held
         lda hold
         beq .stick
-        lda #ST_AGAIN           ; let go sooner: today's chart again
+        lda #0                  ; let go sooner: the reading, a page at a time
+        sta hold
+        jsr Still
+        bne .stick
+        ldx page
+        inx
+        cpx #6
+        bne .turn
+        ldx #IS_TODAY           ; and after the last, today again
+        jsr FarRead
+        tya
+        beq .shut
+        lda #ST_AGAIN
         bne .leave              ; always
+.shut   tax                     ; it is today: only the chart
+.turn   jmp Turn
 .held   lda hold
         bne .count
         bit btnNew              ; still down from before the chart came: that does not count
@@ -142,10 +155,30 @@ ChInput lda btnNew
         bcc .stick
 .born   lda #ST_BACK
 .leave  sta state
+        lda #0                  ; nothing is opening and nothing is to draw: the chart had other uses for these
+        sta iris
+        sta irisT
+        sta dg
+        sta dgend
+        sta dl
+        sta lhalf
         dec room
 .out    rts
 
-.stick  inc w                   ; the last line takes turns
+.stick  lda page
+        beq .chart
+        ldx page                ; the stick turns pages too
+        lda joyNew
+        asl
+        bcs .on1
+        bpl .out
+        dex
+        jmp Turn
+.on1    inx
+        cpx #6
+        bne .turn
+        rts
+.chart  inc w                   ; the last line takes turns
         bne .same
         lda head
         clc
@@ -155,15 +188,14 @@ ChInput lda btnNew
         lda dl
         ora #$10
         sta dl
-.same   lda paper
-        cmp #LINES
-        bne .out                ; still printing
-        lda joy
+.same   lda joy
         bne .on
         sta rep
-        rts
-.on     lda goal
-        ora left
+.r      rts
+.on     lda paper
+        cmp #LINES
+        bne .r                  ; still printing
+        jsr Still
         bne .busy               ; still on its way
         lda rep
         beq .go
@@ -195,6 +227,57 @@ ChInput lda btnNew
         bcs .out
         inc rep
         rts
+
+; Still: Z set if all the paper is out and it is not moving.
+Still   lda paper
+        eor #LINES
+        ora goal
+        ora left
+        rts
+
+; Turn: page X, 0 for the chart's own words. Its lines come up one by one.
+        SUBROUTINE
+Turn    stx page
+        lda #1                  ; the push that turned it does not move the paper too
+        sta rep
+        lda #SFX_PRINT
+        jsr Play0
+        ldx #ALL_INKS           ; the waves' colours
+        jsr FarRead
+        lda #0
+        sta lhalf
+        ldx #$FF
+        stx rbit                ; no line is ready
+        ldx page
+        beq Own
+        ldx #6
+.z      sta zc+Z_DATE,x
+        dex
+        bpl .z
+        sta zc+Z_LINE
+        sta zc+Z_LINE+1
+        sta zc+Z_LINE+2
+        sta zc+Z_LINE+3
+        lda #$1F
+        sta dl
+        rts
+
+; Own: the chart's own words, and their colours.
+Own     ldx #6
+.i      lda ChInk,x
+        sta zc+Z_HEAD,x
+        dex
+        bpl .i
+        ldx paper               ; the date waits for the paper
+        cpx #LINES
+        bne .r
+        lda #C_TELLS
+        sta zc+Z_DATE
+        sta zc+Z_DATE+1
+        sta zc+Z_DATE+2
+        lda #$FF
+        sta dl
+.r      rts
 
 ; ---------------------------------------------------------------- moving the paper
 ; ChMove: a line or, a month at a time, four. A day's sums are done as it begins to pass.
@@ -533,11 +616,10 @@ ChPlace ldx #TODAY_TOP
         sta NUSIZ0
         sta NUSIZ1
         sta CTRLPF
-        lda #C_FEEL
+        lda inkF
         sta COLUP1
-        lda #C_MIND
+        lda inkM
         sta COLUPF
-        nop
         nop
         nop
         sta HMCLR
@@ -565,6 +647,8 @@ ChUnits bit step
         bne .f
 .got    lda ChRow,x
         sta trow
+        lda page
+        bne .read
         cpx #4
         bcs .words
         txa
@@ -599,12 +683,26 @@ ChUnits bit step
         and ChClr,x
         sta dl
 .t      rts
+.read   cpx rbit                ; a line of the reading: found or made in one turn,
+        beq .ready
+        stx rbit
+        jmp FarRead
+.ready  lda rslice
+        sta dslice
+        jsr .halfof             ; drawn in the next two, and once it is whole given its colour
+        lda lhalf
+        bne .nr
+        lda rbit
+        ora #LINE_INK
+        tax
+        jmp FarRead
+.nr     rts
 .words  bne .name
         lda head
         clc
         adc #W_STICK1
         jsr WordAt
-        lda lhalf
+.halfof lda lhalf
         sta tcol
         clc
         adc tptr

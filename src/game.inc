@@ -50,7 +50,6 @@ Ask     sta who
         sta rep
         sta hold
         sta fast
-        sta flash
         sta iris
         sta lhalf
         sta dgend

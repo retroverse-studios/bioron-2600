@@ -11,3 +11,11 @@
 **The first cartridge, the same day.** It asks for the birthday and for today, because the console has no clock. A counter runs up to the days in between. They are shared out by 23, 28 and 33, and the chart comes out of a slot a line at a time. The stick runs the paper through, a day or a month at a time, back as far as the birthday, where all three waves start together.
 
 **What the test found.** It works out where the waves are on every line of the chart, and compares that with the sums. The waves were right the first time. The number at the very top of a new printout was not, because the wrong day had been got ready for it. And after a month at speed, half of the date could be left from the day before. Both are fixed.
+
+**He likes it going down.** “Look great, I actually like the chart running down,” said Michael. So it stays, and the paper has no labels for up and down.
+
+**The readings, 2026-12-30.** The plan was four pages in the voice of an arcade computer that is very sure of itself: body, feelings, mind, and the day as a whole, with a countdown to the next crossing. Michael said yes. They were going to have a screen of their own. Under the chart is better: the paper stays where it is, fire turns the words, and the two waves that are not being talked about go dim. The countdown got a fifth page, because the words did not fit in four. It says which day of your life it is, when a wave next crosses, and how long until all three start together again. Those are sums, so they are the only part that is sure.
+
+There are 70 readings, two for each way a wave can be and for each kind of day, and the days take turns. The turns were first by odd and even. The feelings wave is 28 days long and always crosses on an even day, so two of its readings could never have come up. A count of all 21,252 days showed it.
+
+**What the test found.** Leaving the chart could crash the machine, because the first screen took the colours of the waves for something to draw. And turning back from the first page to the chart also moved the paper by a month. Both are fixed.

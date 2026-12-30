@@ -6,7 +6,8 @@ pics.inc     slice 1: the opening picture (96 dots by 36 rows) and the large dig
 words.inc    slice 2: the letters of the middle line (8 by 10) and every line of small words, 24 cells each
 tables.inc   the addresses the dates' room looks up, and the names of the words
 moves.inc    slice 4: how the three waves move from line to line, and where they are on each
-chart.inc    what the chart's room looks up: the numbers beside the days, and how high a wave is
+reading*.inc the readings, 28 to a slice, and what the reading's room looks up
+chart_tables.inc    what the chart's room looks up: the numbers beside the days, and how high a wave is
 A picture is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
 """
 import math, os, sys
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import G as SMALL, cells  # noqa: E402
 from ink import DOES, TELLS, ink  # noqa: E402
 import model  # noqa: E402
+import reading  # noqa: E402
 
 H = 36
 # The middle line's letters: 7 dots by 5, each row drawn twice. NUMERON's.
@@ -52,7 +54,7 @@ WORDS = [
     ("HELP1", "UP, DOWN  CHANGE IT"), ("HELP2", "LEFT, RIGHT  MOVE"), ("HELP3", "FIRE  GO ON"), ("HELP4", "HOLD FIRE  GO BACK"),
     ("OVER1", "BODY|BY 23,    OVER"), ("OVER2", "FEELINGS|BY 28,    OVER"), ("OVER3", "MIND|BY 33,    OVER"),
     ("CHART1", "  BODY|"), ("CHART2", "  FEELINGS|"), ("CHART3", "  MIND|"),
-    ("STICK1", "UP, DOWN: A DAY"), ("STICK2", "LEFT, RIGHT: A MONTH"), ("STICK3", "FIRE: BACK TO TODAY"), ("STICK4", "HOLD FIRE: START AGAIN"),
+    ("STICK1", "UP, DOWN: A DAY"), ("STICK2", "LEFT, RIGHT: A MONTH"), ("STICK3", "FIRE: READ THIS DAY"), ("STICK4", "HOLD FIRE: START AGAIN"),
 ]
 COLOURS = (0x46, 0xCA, 0x9A)            # body, feelings, mind: the lights on the cabinet's painting
 
@@ -160,6 +162,31 @@ def main(out):
         for name, period in model.WAVES:
             f.write(f"Place{name}\n")
             bytes_(f, model.places(period))
+    for i in range(3):
+        with new(f"reading{i}.inc") as f:
+            for three in reading.READINGS[i * 28:i * 28 + 28]:
+                for x in three:
+                    bytes_(f, [ord(c) for c in line(x)])
+    with new("reading_tables.inc") as f:
+        f.write("StateAt                       ; how each wave is on each day of its cycle\n")
+        for _, period in model.WAVES:
+            bytes_(f, [reading.state(r, period) for r in range(period)])
+        f.write("NextAt                        ; and how many days until it crosses again\n")
+        for _, period in model.WAVES:
+            bytes_(f, [reading.next_crossing(r, period) for r in range(period)])
+        f.write("ByWave\n")
+        bytes_(f, reading.BY_WAVE)
+        f.write(f"TOGETHER = {model.TOGETHER}\nStateWord                     ; 12 cells each\n")
+        for x in reading.SHORT:
+            bytes_(f, [ord(c) for c in cells(x).ljust(12)])
+        f.write("WaveWord\n")
+        for x, _ in model.WAVES:
+            bytes_(f, [ord(c) for c in ("  " + cells(x)).ljust(12)])
+        f.write("ReadLines\n")
+        for name, text in (("GO", "FIRE: GO ON"), ("TODAY", "FIRE: BACK TO TODAY"), ("CHART", "FIRE: BACK TO THE CHART"),
+                           ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
+            f.write(f"RL_{name} = * - ReadLines\n")
+            bytes_(f, [ord(c) for c in line(text)])
     with new("chart_tables.inc") as f:
         f.write("LabTab\n")
         bytes_(f, [0] * 4 + [model.label(d, r, SMALL) for d in range(1, 32) for r in range(4)])

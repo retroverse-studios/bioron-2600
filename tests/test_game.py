@@ -6,8 +6,8 @@
 Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are entered as a player would, some of them
 at the ends of months and years, and the count and its three sums read off the screen. Then the chart. Where each wave
 is on each of its 96 lines is worked out from what the program wrote to the TIA, and compared with the model, with the
-paper's shade and the numbers beside the days; and so are the words under it. More pairs of dates are put
-straight into the RAM that keeps them. Then the stick, a day and a month at a time, to both ends of what
+paper's shade and the numbers beside the days; and so are the words under it, and all five pages of the reading. More pairs of dates are put
+straight into the RAM that keeps them, chosen so that every reading comes up. Then the stick, a day and a month at a time, to both ends of what
 there is; the ways back; buttons at random; and the checks every kit cartridge owes: every
 frame 262 lines, no stray read or write, the stack clear of the variables.
 """
@@ -22,6 +22,7 @@ import model                                    # noqa: E402
 from data import COLOURS, MED, big, med         # noqa: E402
 from font import G, uncells                     # noqa: E402
 from labtest import Lab, report                 # noqa: E402
+import reading                                  # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}   # reversed: 0 and O are one shape, read as 0
@@ -139,8 +140,44 @@ class Game(Lab):
         """Two dates straight into the RAM that keeps them, from the chart, and the chart again."""
         keep = self.m.e3ram[2]
         keep[0:6] = bytes([born.day, born.month, born.year - 1900, today.day, today.month, today.year - 1900])
-        self.press(fire=True)
+        self.again()
+
+    def again(self):
+        """Through the reading, and today's chart afresh."""
+        while self.z("room"):
+            self.press(fire=True)
+            self.until(lambda: self.z("room") == 0 or not self.z("dl"))
+            assert self.z("page") or self.z("room") == 0, "the reading ended, and today did not come"
         self.printed()
+
+    def check_reading(self, born, day, today):
+        """Every page about `day`, turned with fire or the stick, and back to the chart. -> what is wrong, or None"""
+        n, words = model.days(born, day), []
+        chart = [self.small(r) for r in (50, 56, 62, 68)]
+        for k in range(1, 6):
+            self.press(**({"fire": True} if k % 2 else {"stick": "R"}))
+            self.until(lambda: not self.z("dl"))
+            want = reading.page(k, n, day == today)
+            got = [self.small(r) for r in (50, 56, 62, 68, 74)]
+            if got != want:
+                return f"page {k} on {day} is {got}, not {want}"
+            if k < 5:
+                words.append(reading.number(k, n))
+            inks = [self.z(v) for v in ("inkB", "inkF", "inkM")]
+            if inks != [c if k in (w + 1, 4, 5) else c & 0xF0 | 2 for w, c in enumerate(COLOURS)]:
+                return f"page {k} has the waves in {inks}"
+            lines = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
+            if lines != [COLOURS[k - 1] if k < 4 else 0x0E, 0x0E, 0x0E, 0x0E, 0x1C]:
+                return f"page {k} has its lines in {lines}"
+        self.read |= set(words)
+        for _ in range(5):                      # and back again
+            self.press("L")
+        self.until(lambda: not self.z("dl"))
+        if self.z("page") or [self.small(r) for r in (50, 56, 62, 68)] != chart:
+            return f"the chart's own words did not come back: page {self.z('page')}, {[self.small(r) for r in (50, 56, 62, 68)]}, not {chart}"
+        return None
+
+    read = frozenset()
 
     def first_chart(self):
         """From the birthday, with the dates as they stand, hurrying through the sums."""
@@ -217,7 +254,7 @@ class Game(Lab):
                     return f"{name} on line {i} is at {x[o]}, not {model.place(t, period)}"
             now = model.LINES // 2 - 2 <= i < model.LINES // 2 + 2
             ruled = t % 4 == 0
-            want = (6 | (2 if ruled else 0) if now else 2 if ruled else 0, 8 | (4 if ruled else 2) if now else 4 if ruled else 2)
+            want = (6 if now else 2 if ruled else 0, 8 | (4 if ruled else 2) if now else 4 if ruled else 2)
             if tuple(v for _, v in shades) != want or shades[0][0] > 24 or shades[1][0] != 53:
                 return f"the paper on line {i} is {shades}, not {want}"
             d = day + datetime.timedelta(t // 4 - n) if FIRST <= day + datetime.timedelta(t // 4 - n) else None
@@ -273,7 +310,7 @@ def many(jobs):
     q = random.Random(str(jobs))
     for born, today in jobs:
         g.dates(born, today)
-        bad = g.check_chart(born, today)
+        bad = g.check_chart(born, today) or g.check_reading(born, today, today)
         day = today
         for stick in q.sample("UDLR", 2):
             last = lambda y, m: calendar.monthrange(y, m)[1]            # noqa: E731
@@ -284,9 +321,10 @@ def many(jobs):
             g.press(stick)
             g.until(g.still)
             bad = bad or (g.day() != day and f"{stick} went to {g.day()}, not {day}") or g.check_chart(born, day)
+        bad = bad or g.check_reading(born, day, today)
         out.append((not bad, f"{born} to {today}, then {day}" + (f"; NOT: {bad}" if bad else "")))
     g.finish(fin := [])
-    return out, fin, g.n
+    return out, fin, g.n, g.read
 
 
 def ways(_):
@@ -313,9 +351,12 @@ def ways(_):
     out.append((g.day() > D(2000, 3, 4), f"the stick held goes on and on: {g.day()}"))
     bad = g.check_chart(D(2000, 2, 29), g.day())
     out.append((bad is None, "and the chart is right there" + (f"; NOT: {bad}" if bad else "")))
-    g.press(fire=True)
-    g.printed()
-    out.append((g.day() == D(2000, 2, 29), "fire: back to today"))
+    g.again()
+    out.append((g.day() == D(2000, 2, 29), "after the reading, fire goes back to today"))
+    for _ in range(6):
+        g.press(fire=True)
+    g.until(lambda: not g.z("dl"))
+    out.append((g.z("page") == 0 and g.z("room") == 1 and g.z("paper") == model.LINES, "and from today's reading, to the chart"))
     lines = set()
     for _ in range(1100):
         g.frame()
@@ -369,22 +410,30 @@ def main():
         return lo + datetime.timedelta(q.randrange((hi - lo).days + 1))
     pairs = [(FIRST, LAST), (FIRST, D(1900, 3, 1)), (D(1999, 12, 31), D(2000, 1, 1)), (D(1904, 2, 29), D(2028, 2, 29)), (D(1980, 1, 1), LAST),
              (D(1950, 6, 1), D(1950, 6, 1) + datetime.timedelta(model.TOGETHER))]
-    while len(pairs) < 48:
-        a = some(FIRST, LAST)
-        pairs.append((a, some(a, LAST)))
+    def shows(n):
+        return {reading.number(k, n) for k in range(1, 5)}
+    left = set(range(len(reading.READINGS))) - set().union(*(shows(model.days(*p)) for p in pairs))
+    while left:                                         # days that between them have every reading
+        n = max(q.sample(range(model.TOGETHER), 4000) + [n for n in range(model.TOGETHER) if len(left) < 12 and shows(n) & left],
+                key=lambda n: len(shows(n) & left))
+        left -= shows(n)
+        a = some(FIRST, LAST - datetime.timedelta(n))
+        pairs.append((a, a + datetime.timedelta(n)))
     stick = [(D(1977, 9, 11), D(2026, 12, 30), False), (D(2000, 2, 29), D(2024, 2, 29), True), (FIRST, LAST, True), (D(1999, 12, 31), D(2000, 1, 9), True)]
     jobs = int(os.environ.get("JOBS", min(8, os.cpu_count() or 1)))
-    results, frames, count = [], [], 0
+    results, frames, count, read = [], [], 0, set()
     with ProcessPoolExecutor(jobs) as ex:
         fs = [ex.submit(played, j) for j in stick] + [ex.submit(many, pairs[i::8]) for i in range(8)]
         fs += [ex.submit(ways, 0)] + [ex.submit(mash, s) for s in range(4)]
         for f in fs:
-            out, fin, n = f.result()
+            out, fin, n, *seen = f.result()
+            read = read.union(*seen)
             results += out
             frames += fin
             count += n
     results.append((all(ok for ok, _ in frames), f"{len(fs)} games, {count} frames: 262 lines a frame, reads and writes in bounds, stack clear"
                     + "".join("; " + t for ok, t in frames if not ok)))
+    results.append((len(read) == len(reading.READINGS), f"{len(read)} of {len(reading.READINGS)} readings came up on {len(pairs)} charts"))
     report(results)
 
 

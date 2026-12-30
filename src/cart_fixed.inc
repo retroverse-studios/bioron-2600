@@ -41,20 +41,19 @@ ZoneOf  ds 6, Z_LINE+3
 ; in one place only. Each is therefore one moving object of its own colour: body
 ; is missile 0, feelings missile 1 and mind the ball, moved a little on every
 ; line by the numbers in RAM_CHART. Player 0 is the numbers beside the days.
-; Y counts the lines left. {1} and {2} lighten the paper, left and right.
+; Y counts the lines left. {1} is the paper's shade on the left, and {2} lightens it on the right.
         MAC CHLINE
         sta WSYNC
         sta HMOVE               ; 3
         lda (pb),y              ; 8: how far the wave moves, and the paper's shade in the low half
         tax                     ; 10
-        and #$0F                ; 12
-        ora #{1}                ; 14
-        sta COLUBK              ; 17
-        lda #C_TELLS            ; 19: player 0 is a number at the left edge,
-        sta COLUP0              ; 22
-        lda (pf),y              ; 27
-        sta HMM1                ; 30: no sooner than 24 cycles after the HMOVE
-        lda #C_BODY             ; 32: and then the colour is its missile's
+        {1}                     ; 12
+        sta COLUBK              ; 15
+        lda inkT                ; 18: player 0 is a number at the left edge,
+        sta COLUP0              ; 21
+        lda (pf),y              ; 26
+        sta HMM1                ; 29: no sooner than 24 cycles after the HMOVE
+        lda inkB                ; 32: and then the colour is its missile's
         sta COLUP0              ; 35
         stx HMM0                ; 38
         lda (pm),y              ; 43
@@ -104,8 +103,8 @@ ChKernel
         tax                     ; 19
         and #$0F                ; 21
         sta COLUBK              ; 24
-        bit frame               ; 27
-        lda #C_BODY             ; 29
+        nop                     ; 26
+        lda inkB                ; 29
         sta COLUP0              ; 32
         lda (pm),y              ; 37
         sta HMBL                ; 40
@@ -119,15 +118,15 @@ ChKernel
         lda (pl),y              ; 66
         sta GRP0                ; 69
         dey                     ; 71
-.above  CHLINE 0, 0
+.above  CHLINE and #$0F, 0
         cpy field               ; 66
         bne .above              ; 69
         cpy #$FF                ; still printing: there is no middle yet
         beq .end
-.now    CHLINE 6, 8
+.now    CHLINE lda #6, 8
         cpy #TODAY_END
         bne .now
-.below  CHLINE 0, 0
+.below  CHLINE and #$0F, 0
         bpl .below
 .end    lda #0
         sta WSYNC
@@ -325,6 +324,15 @@ Kept    stx low
 .b      ldx curslice
         stx $3F
         ldx low
+        rts
+
+; FarRead: the reading's slice, for line X. It is called from the chart's.
+FarRead lda #SL_READ
+        jsr .in
+        jsr $F000
+        lda #SL_CHART
+.in     sta curslice
+        sta $3F
         rts
 
 ; NumOut: A to byte Y, 0-127, of the ring of numbers, which is kept twice over so that the kernel can read on past its end.
