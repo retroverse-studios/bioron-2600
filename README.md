@@ -2,9 +2,9 @@
 
 Biorhythms for the Atari 2600. Enter a birthday and see three waves, for body, feelings and mind. They were a craze in the 1970s, with their own calculators and arcade machines, and this is the cartridge that should have been on the shelf in 1977.
 
-**[Its page](https://bioron-2600.retroverse.studio/)**, with [the manual](https://bioron-2600.retroverse.studio/manual.html) and [a box, labels and a poster to print](https://bioron-2600.retroverse.studio/print.html). The machine on it is still under a dust sheet.
+**[Play it in your browser](https://bioron-2600.retroverse.studio/)**, or [download the cartridge](https://bioron-2600.retroverse.studio/bioron.bin). There is [a manual](https://bioron-2600.retroverse.studio/manual.html), and [a box, labels and a poster to print](https://bioron-2600.retroverse.studio/print.html).
 
-**Status, 2026-12-30:** a first cartridge that can be played. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. It has [a manual](MANUAL.md), a box, labels and a poster. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** it can be played from start to finish, and its page plays it in a browser. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. It has [a manual](MANUAL.md), a box, labels, a poster and a trailer. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
 
 The sums are exact. Biorhythms have been tested, many times, and they do not work. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
@@ -29,11 +29,11 @@ A 64K cartridge of the 3E kind, on the studio's lab kit, which is copied into `k
 
 ## The family
 
-BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600) and [SABLON](https://github.com/retroverse-studios/sablon-2600), which are finished. [RUNON](https://github.com/retroverse-studios/runon-2600) is still to come.
+BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600) and [SABLON](https://github.com/retroverse-studios/sablon-2600), which are finished too. [RUNON](https://github.com/retroverse-studios/runon-2600) is still to come.
 
 ## The page
 
-`site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there. `tools/art.py` finishes [the paintings](art/README.md), `tools/compose_print.py` makes the box and the labels, and `tools/poster.py` the poster. `make site` runs those three, and makes the manual, the journal and the other documents into pages with the studio's landing-kit.
+`site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, runs the cartridge with `site/play.js`, and the emulator is in `site/player/`. `tools/art.py` finishes [the paintings](art/README.md), `tools/compose_print.py` makes the box and the labels, and `tools/poster.py` the poster. `make site` copies the cartridge to the page, runs those three, and makes the manual, the journal and the other documents into pages with the studio's landing-kit.
 
 ## Who made this, and how
 

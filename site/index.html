@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="en">
-<!-- Written by tools/soon.py in github.com/retroverse-studios/fortune-machines -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIORON: Biorhythms for the Atari 2600</title>
+<title>BIORON: biorhythms for the Atari 2600</title>
 <meta name="description" content="Enter a birthday and see three waves, for body, feelings and mind. They rise and fall in 23, 28 and 33 days.">
 <meta property="og:title" content="BIORON for the Atari 2600">
 <meta property="og:description" content="Enter a birthday and see three waves, for body, feelings and mind. They rise and fall in 23, 28 and 33 days.">
@@ -16,28 +15,73 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
 <script>if (/^#\d{25}$/.test(location.hash)) location.replace("report.html" + location.hash);</script>
+<link rel="stylesheet" href="trailer/player.css">
+<script src="trailer/player.js" defer></script>
 </head>
 <body style="--light: #ff9a3c; --dark: #3d1602">
-<header>
+<nav class="bar">
+  <a class="brand" href="./">BIORON</a>
+  <a href="./#play">Play</a>
+  <a href="report.html">Charts</a>
+  <a href="manual.html">Manual</a>
+  <a href="print.html">Print</a>
+  <a href="ai-use.html">How made</a>
+</nav>
+<header data-trailer-stage>
   <div class="words">
     <p class="kind">Biorhythms for the Atari 2600</p>
     <h1>BIORON</h1>
     <p class="line">Enter a birthday and see three waves, for body, feelings and mind. They rise and fall in 23, 28 and 33 days.</p>
-    <p class="state">The cartridge prints a chart for one or for two, reads it, and sends it to a phone. There is <a href="manual.html">a manual</a>, with the history in it, and <a href="print.html">a box, labels and a poster</a> to print.</p>
-    <p class="act"><button class="go" id="lift" type="button" aria-pressed="false">Lift the sheet</button><a href="journal.html">Watch it being made</a><a href="report.html">Charts</a></p>
+    <p class="state">It counts every day you have lived and prints you a chart. It has been tested, and it does not work. Nobody has told it.</p>
+    <p class="act"><a class="go" href="#play">Drop a coin</a><a href="manual.html">Read the manual</a>
+<!-- trailer --><a class="go plain" data-poster="trailer/bioron.jpg" data-trailer data-captions="trailer/bioron.vtt" href="trailer/bioron.mp4" aria-label="Watch the BIORON trailer, 52 seconds">Watch the trailer <span class="rv-time">0:52</span></a><!-- /trailer --></p>
   </div>
-  <div class="stand" id="stand"><img class="under" src="img/bioron.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"><img class="sheet" src="img/sheet.webp" width="520" height="1090" alt=""></div>
+  <div class="stand" id="stand"><img src="img/bioron.webp" width="520" height="1090" alt="Painting: an old penny arcade machine, lit from inside"></div>
 </header>
 <main>
+  <section class="play" id="play">
+    <div class="screen" id="screen" tabindex="0" role="application" aria-label="The cartridge's screen. The arrow keys are the stick and Space is the button. Press Space to drop a coin.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover"><button class="go" id="power" type="button">Switch on</button><p id="status" role="status"></p></div>
+    </div>
+    <div>
+      <h2>Drop a coin</h2>
+      <ol>
+        <li>Press the button to drop a coin. Before that, left and right choose a chart for one or for two, down says how it works, and up has the picture and the sound.</li>
+        <li>Up and down change a date, and the button goes on from the day to the month to the year. Your birthday first, then today’s date, because the Atari has no clock.</li>
+        <li>The chart runs down the paper with today in the middle. Red is your body, green is your feelings and blue is your mind. A wave to the right is up.</li>
+        <li>Up and down move by a day, and left and right by a month. The button reads the day in the middle.</li>
+        <li>After the last page you can add a friend, go to your next birthday, or send the chart to your phone. Hold the button to start again.</li>
+      </ol>
+      <p class="act"><button class="fire" id="fire" type="button" disabled>Press, or hold</button><span class="stick"><button id="left" type="button" aria-label="Left" disabled>◀</button><button id="down" type="button" aria-label="Down" disabled>▼</button><button id="up" type="button" aria-label="Up" disabled>▲</button><button id="right" type="button" aria-label="Right" disabled>▶</button></span><button id="reset" type="button" disabled>Back to the title</button><button id="sound" type="button">Sound on</button></p>
+      <p class="small">On a keyboard, the button is Space and the arrow keys are the stick. It runs in an Atari 2600 emulator in your browser.</p>
+      <p class="small"><a href="bioron.bin" download>Download the cartridge file</a> for Stella or a flash cartridge. It is a 64K cartridge of the kind called 3E, and some flash cartridges want the file’s name to end in .3e.</p>
+    </div>
+  </section>
+  <section class="paper">
+    <h2>For the wall and the shelf</h2>
+    <p>The poster has every day of the 21,252, with your birthdays marked. Find your age, and find today. <a href="print.html">Everything to print is on one page</a>, and it is free.</p>
+    <ul>
+      <li><img src="print/poster-small.jpg" width="700" height="990" alt="The top of a dark poster: the name, and the first of 69 rows of red, green and blue waves, with white flags for the birthdays" loading="lazy"><a href="print/bioron-poster-a3.pdf">The poster, A3 (PDF)</a></li>
+      <li><img src="print/box-front-small.jpg" width="600" height="800" alt="The box: a smiling orange computer with a long paper chart for a tongue, and the cartridge’s own chart down the side" loading="lazy"><a href="print/bioron-box.pdf">The box (PDF)</a></li>
+      <li><img src="print/label-front-small.jpg" width="600" height="724" alt="The cartridge label, with the same computer" loading="lazy"><a href="print.html">The labels, on A4 or Letter</a></li>
+    </ul>
+  </section>
   <section class="about">
-    <div><h2>The craze</h2><p>Biorhythms were a craze in the 1970s, with their own calculators and arcade machines. This is the cartridge that should have been on the shelf in 1977.</p></div>
+    <div><h2>The craze</h2><p>Biorhythms were a craze in the 1970s, with their own calculators and arcade machines. This is the cartridge that should have been on the shelf in 1977. <a href="manual.html#where-it-comes-from">It began with a nose doctor</a>.</p></div>
     <div><h2>Once in a life</h2><p>All three waves start together on the day you are born. They do it again after 21,252 days, when you are a little over 58.</p></div>
     <div><h2>It does not work</h2><p>The sums are exact. The idea has been tested many times, and there is nothing in it.</p></div>
   </section>
+  <section class="phone">
+    <h2>Private, unless you share it</h2>
+    <p>The Atari draws a QR code if you ask for it, and your chart opens on your phone as a long strip of computer paper. No server gets it. The dates are in the part of the link after the #, and a browser keeps that part to itself.</p>
+    <p>No Atari to hand? <a href="report.html#make">Put in a birthday</a>, and the same page prints the same chart.</p>
+  </section>
   <section class="kin">
     <h2>The Fortune Machines</h2>
-    <p>BIORON is one of eight, and six can be played from start to finish. They stand together in <a href="https://fortune.retroverse.studio/">the arcade</a>.</p>
+    <p>BIORON is one of eight, and seven can be played from start to finish. They stand together in <a href="https://fortune.retroverse.studio/">the arcade</a>.</p>
     <ul>
       <li><a href="https://numeron-2600.retroverse.studio/"><img src="img/kin-numeron.webp" width="150" height="314" alt="" loading="lazy">NUMERON<span>Numbers</span></a></li>
       <li><a href="https://astron-2600.retroverse.studio/"><img src="img/kin-astron.webp" width="150" height="314" alt="" loading="lazy">ASTRON<span>The sky</span></a></li>
@@ -51,9 +95,10 @@
 </main>
 <footer>
   <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
-  <p>BIORON is Michael Borck’s idea, made with the help of generative AI models, the paintings here included. <a href="ai-use.html">How AI was used</a> says which parts. It is free, and <a href="https://github.com/retroverse-studios/bioron-2600">the code is open</a>.</p>
+  <p>BIORON is Michael Borck’s idea, made with the help of generative AI models, the paintings here included. <a href="ai-use.html">How AI was used</a> says which parts, <a href="art.html">the art</a> has the words behind the painting on the box, and <a href="journal.html">the journal</a> has the story so far. It is free, and <a href="https://github.com/retroverse-studios/bioron-2600">the code is open</a>.</p>
   <p>From <a href="https://2600.retroverse.studio/">RetroVerse 2600</a>. Not made or endorsed by Atari.</p>
 </footer>
-<script src="sheet.js"></script>
+<script src="player/player.js"></script>
+<script src="play.js"></script>
 </body>
 </html>
