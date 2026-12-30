@@ -44,5 +44,10 @@ test: $(ROM) site/report/data.js
 	$(PY) tests/test_game.py
 	node tests/test_report.mjs
 
-.PHONY: all test
+# The pages made from the documents, and the manual's PDF. Needs Node, pandoc, Chrome and the studio's landing-kit beside this folder.
+site: site/report/data.js
+	node ../landing-kit/pages.mjs
+	node ../landing-kit/pages.mjs check
+
+.PHONY: all test site
 .DELETE_ON_ERROR:

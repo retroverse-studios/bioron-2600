@@ -54,3 +54,9 @@ The page is a long strip of computer paper with holes down both sides, as an arc
 - The menu lost its heading, WHAT NEXT?, to make room for the new line. The page before it asks the same thing.
 - The first code had a digit too many at the end, and the frames around it were a line or more too long. The test found both.
 - The day's row was dark at first, and the waves could not be seen crossing it. It is yellow now.
+
+**The manual, 2026-12-30.** It is written, and the code behind the page about how it works has somewhere to go at last. The pictures are of the cartridge in an emulator. The example is the console itself, by the birthday that is usually given for it, and its friend is Pac-Man. There is a table for doing the sums with a pencil, and two things to look for on your own chart: the feelings wave always crosses on the weekday you were born on, and about one day in five has a crossing.
+
+The history was looked up again, and some of it changed. Wilhelm Fliess, a nose doctor, said that both of his rhythms are in everybody, though he is often quoted as giving one to men and one to women. The 33-day wave rests on a man who seems to have published nothing. Casio's Biolator was sold in 1975, going by reports of the company's own exhibition, though one collector's list says 1976. There was a biorhythm cartridge for another console, the Bally Astrocade, so the manual does not say that this is the first.
+
+Terence Hines's review of 1998 has the best fact in it. Some studies counted an accident as a hit if it came on a crossing day or on the day before or after. We counted the days: more than half of them are that close to a crossing.

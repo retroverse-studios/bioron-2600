@@ -1,6 +1,6 @@
 # How AI was used
 
-BIORON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-30: a brief, a page, a first cartridge, and a report page for its charts.
+BIORON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-30: a brief, a page, a first cartridge, a report page for its charts, and a manual.
 
 ## What generative AI models did
 
@@ -11,6 +11,7 @@ BIORON is made with the help of generative AI models. This page says what they d
 - **The QR code and the page it opens.** Wrote the code that draws the QR code on the console, and the page that prints the chart as a strip of paper, with its design, words and script.
 - **The tests.** Wrote the model of the sums and the program that plays the cartridge and checks it.
 - **The page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote. A program drew the three waves on its screen.
+- **The manual.** Wrote it, checked its history against what could be found, and took its pictures from the cartridge in an emulator.
 - **The documents.** Wrote the README, the journal and this page.
 
 ## What I did

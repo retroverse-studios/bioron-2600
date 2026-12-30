@@ -14,7 +14,7 @@ It belongs on this console. Biorhythms were a craze in the 1970s. Casio sold a c
 
 - The sums are exact: count the days since the birthday and take the remainder three times.
 - The three waves only start together again after 21,252 days, a little over 58 years. That is a birthday worth telling somebody about.
-- **It has been tested, and it does not work.** Terence Hines looked at 134 studies in 1998 and found nothing in it. The others in the family cannot really be tested. This one was, and the page should enjoy saying so.
+- **It has been tested, and it does not work.** Terence Hines looked at 134 studies in 1998. Some said they had found something, and he found mistakes in those. The others in the family cannot really be tested. This one was, and the page should enjoy saying so.
 
 ## On the Atari, *proposed*
 

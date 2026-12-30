@@ -2,9 +2,9 @@
 
 Biorhythms for the Atari 2600. Enter a birthday and see three waves, for body, feelings and mind. They were a craze in the 1970s, with their own calculators and arcade machines, and this is the cartridge that should have been on the shelf in 1977.
 
-**[Its page](https://bioron-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
+**[Its page](https://bioron-2600.retroverse.studio/)**, with [the manual](https://bioron-2600.retroverse.studio/manual.html), where the machine is still under a dust sheet.
 
-**Status, 2026-12-30:** a first cartridge that can be played. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. A manual is to come. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** a first cartridge that can be played. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. It has [a manual](MANUAL.md). It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
 
 The sums are exact. Biorhythms have been tested, many times, and they do not work. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
@@ -33,7 +33,7 @@ BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retrove
 
 ## The page
 
-`site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there.
+`site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, is written by `tools/soon.py` in [fortune-machines](https://github.com/retroverse-studios/fortune-machines), so change it there. `make site` makes the manual, the journal and the other documents into pages with the studio's landing-kit.
 
 ## Who made this, and how
 
@@ -41,4 +41,4 @@ BIORON is made with the help of generative AI models, under the direction of Mic
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+The code and the cartridge are under the MIT licence ([`LICENSE`](LICENSE)). The words, pictures and documents are under CC BY-NC-SA 4.0 ([`LICENSE-DOCS`](LICENSE-DOCS)).
