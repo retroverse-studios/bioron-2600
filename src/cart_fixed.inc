@@ -1,0 +1,410 @@
+; This cartridge's own routines in the fixed slice: what must run while the
+; cartridge's RAM, or a slice of data, is in the window instead of the program.
+;
+;   NuKernel  the picture, with a colour for every row, in scanlines
+;   ChKernel  the chart, and five lines of the same picture under it
+;   NuCol     a column of a picture, from a data slice to the RAM
+;   NuStr     words from a data slice to the picture
+;   NuPut     one byte to the picture
+;   Peek      one byte of a data slice
+;   Keep, Kept  one byte of the bank that keeps the dates
+;   MoveOut, NumOut   to the chart's bank: 32 bytes of the waves' moves, and a row of a number
+;   WordAt, FarWord, LastDay, Play0, Play1, Sound
+;
+; NuKernel and its copies are NUMERON's, and Many Worlds' before that.
+
+; The zone of each row, by the kernel's index: 79 - row.
+; Rows 0-5 the top line; 6-17 the middle line; 18-19 the mark; 20-55 the
+; large picture; 56-79 the four small lines, six rows each.
+        IF >* != >(* + 79)
+            ALIGN 256
+        ENDIF
+ZoneOf  ds 6, Z_LINE+3
+        ds 6, Z_LINE+2
+        ds 6, Z_LINE+1
+        ds 6, Z_LINE
+.z      SET 17
+        REPEAT 18
+        .byte .z, .z
+.z      SET .z - 1
+        REPEND
+        ds 2, Z_UND
+        ds 12, Z_MID
+        ds 6, Z_HEAD
+        IF >ZoneOf != >(ZoneOf + 79)
+            ECHO "ZoneOf crosses a page: the kernel's ldx would take a cycle more"
+            ERR
+        ENDIF
+
+; ---------------------------------------------------------------- the chart
+; Time runs down the screen, four lines a day, so on any one line each wave is
+; in one place only. Each is therefore one moving object of its own colour: body
+; is missile 0, feelings missile 1 and mind the ball, moved a little on every
+; line by the numbers in RAM_CHART. Player 0 is the numbers beside the days.
+; Y counts the lines left. {1} and {2} lighten the paper, left and right.
+        MAC CHLINE
+        sta WSYNC
+        sta HMOVE               ; 3
+        lda (pb),y              ; 8: how far the wave moves, and the paper's shade in the low half
+        tax                     ; 10
+        and #$0F                ; 12
+        ora #{1}                ; 14
+        sta COLUBK              ; 17
+        lda #C_TELLS            ; 19: player 0 is a number at the left edge,
+        sta COLUP0              ; 22
+        lda (pf),y              ; 27
+        sta HMM1                ; 30: no sooner than 24 cycles after the HMOVE
+        lda #C_BODY             ; 32: and then the colour is its missile's
+        sta COLUP0              ; 35
+        stx HMM0                ; 38
+        lda (pm),y              ; 43
+        sta HMBL                ; 46
+        and #$0F                ; 48
+        ora #{2}                ; 50
+        sta COLUBK              ; 53: the middle of the paper
+        lda (pl),y              ; 58
+        sta GRP0                ; 61: the next line's row of the number
+        dey                     ; 63
+        ENDM
+
+; 100 lines, counting the one it is entered in, and then rows 50 to 79 of the picture.
+        SUBROUTINE
+ChKernel
+        lda #RAM_CHART
+        sta $3E
+        lda #0
+        sta COLUP0
+        lda #LINES              ; nothing yet where the paper has not reached
+        sec
+        sbc paper
+        tax
+        beq .top
+.dark   sta WSYNC
+        dex
+        bne .dark
+.top    ldy paper
+        bne .some
+        jmp .none
+.some
+        jsr Return              ; past the numbers' place on this line
+        jsr Return
+        lda (pl),y
+        sta GRP0
+        lda #C_TELLS
+        sta COLUP0
+        lda #2
+        dey
+; The first line turns the waves on before the beam comes.
+        sta WSYNC
+        sta HMOVE               ; 3
+        sta ENAM0               ; 6
+        sta ENAM1               ; 9
+        sta ENABL               ; 12
+        lda (pb),y              ; 17
+        tax                     ; 19
+        and #$0F                ; 21
+        sta COLUBK              ; 24
+        bit frame               ; 27
+        lda #C_BODY             ; 29
+        sta COLUP0              ; 32
+        lda (pm),y              ; 37
+        sta HMBL                ; 40
+        stx HMM0                ; 43
+        and #$0F                ; 45
+        nop                     ; 47
+        bit frame               ; 50
+        sta COLUBK              ; 53
+        lda (pf),y              ; 58
+        sta HMM1                ; 61
+        lda (pl),y              ; 66
+        sta GRP0                ; 69
+        dey                     ; 71
+.above  CHLINE 0, 0
+        cpy field               ; 66
+        bne .above              ; 69
+        cpy #$FF                ; still printing: there is no middle yet
+        beq .end
+.now    CHLINE 6, 8
+        cpy #TODAY_END
+        bne .now
+.below  CHLINE 0, 0
+        bpl .below
+.end    lda #0
+        sta WSYNC
+        sta COLUBK
+        sta ENAM0
+        sta ENAM1
+        sta ENABL
+        sta GRP0
+        beq .give               ; always
+.none   sta WSYNC
+        sta WSYNC
+.give   lda #$10
+        sta CTRLPF
+        lda #6                  ; the kit's sprites again
+        sta NUSIZ0
+        sta NUSIZ1
+        sta WSYNC
+        lda PlaceP0             ; 4
+        sta HMP0                ; 7
+        lda PlaceP1             ; 11
+        sta HMP1                ; 14
+        jsr Return              ; 26
+        nop                     ; 28
+        nop                     ; 30
+        sta RESP0               ; 33
+        nop                     ; 35
+        sta RESP1               ; 38
+        sta WSYNC
+        sta HMOVE
+        jsr Return
+        jsr Return
+        sta HMCLR
+        ldy #29
+        bne NuFrom              ; always
+TODAY_TOP = LINES/2+1           ; the day in the middle is these four lines, the last not included
+TODAY_END = LINES/2-3
+
+; ---------------------------------------------------------------- the picture
+; The kit's scanline picture (kit/KIT.md, "Scanlines, not flicker") with a
+; colour for each row, set while the beam is still left of the picture. The
+; top line of a row shows the even strips and the bottom line the odd ones,
+; so nothing flickers. An HMOVE at the start of the bottom line moves the
+; players 8 dots right, and one at its very end, cycle 73, moves them back.
+        SUBROUTINE
+NuKernel
+        ldy #79
+NuFrom  lda #RAM_PIC
+        sta $3E
+        IF (<*) > $94           ; the loop must not cross a page
+            jmp .go
+            ALIGN 256
+        ENDIF
+.go     sta WSYNC
+NuS     ldx ZoneOf,y            ; 4
+        lda zc,x                ; 8
+        sta COLUP0              ; 11
+        sta.w COLUP1            ; 15
+        lda COL0,y              ; 19
+        sta GRP0                ; 22
+        lda COL2,y              ; 26
+        sta GRP1                ; 29
+        ldx COL8,y              ; 33
+        lda COL4,y              ; 37
+        sta GRP0                ; 40
+        lda COL6,y              ; 44
+        sta GRP1                ; 47
+        stx GRP0                ; 50
+        lda COL10,y             ; 54
+        sta GRP1                ; 57
+        lda #$80                ; 59
+        sta HMP0                ; 62
+        sta HMP1                ; 65
+        sta WSYNC
+        sta HMOVE               ; 3
+        lda COL1,y              ; 7
+        sta GRP0                ; 10
+        lda COL3,y              ; 14
+        sta GRP1                ; 17
+        ldx COL9,y              ; 21
+        jsr Return              ; 33: time to pass. The stack is empty here
+        bit frame               ; 36
+        lda COL5,y              ; 40
+        sta GRP0                ; 43
+        lda COL7,y              ; 47
+        sta GRP1                ; 50
+        stx GRP0                ; 53
+        lda COL11,y             ; 57
+        sta GRP1                ; 60
+        lda #0                  ; 62
+        sta HMP0                ; 65
+        sta HMP1                ; 68
+        dey                     ; 70
+        sta HMOVE               ; 73: late, so 0 is 8 dots left
+        bpl NuS                 ; 76, the next line's 0
+        IF >NuS != >*
+            ECHO "NuKernel's loop crosses a page: the branch back would take a cycle more"
+            ERR
+        ENDIF
+        jmp HiOff
+
+; ---------------------------------------------------------------- copies
+; NuCol: rows+1 bytes from sptr, in slice dslice, to column X (0-11) of the
+; picture, bottom row first, from the kernel's index `low` up.
+; MoveOut: 32 bytes, likewise, to the chart's RAM, at the address in wp.
+        SUBROUTINE
+MoveOut lda #31
+        sta rows
+        lda #RAM_CHART
+        bne .to                 ; always
+NuCol   lda ColWLo,x
+        clc
+        adc low
+        sta wp
+        lda ColWHi,x
+        sta wp+1
+        lda #RAM_PIC
+.to     sta bi
+        ldy rows
+.c      ldx dslice
+        stx $3F
+        lda (sptr),y
+        ldx bi
+        stx $3E
+        sta (wp),y
+        dey
+        bpl .c
+NuBack  ldx curslice
+        stx $3F
+        rts
+
+; NuStr: tlen characters from tptr, in slice dslice, at tcol, trow. DrawStr
+; puts curslice back after every pair, so for this call curslice is dslice.
+        SUBROUTINE
+NuStr   lda curslice
+        pha
+        lda dslice
+        sta curslice
+        sta $3F
+        jsr DrawStr
+        pla
+        sta curslice
+        sta $3F
+        rts
+
+; NuPut: byte A to column X (0-11), kernel index Y (79 - row).
+        SUBROUTINE
+NuPut   pha
+        lda ColWLo,x
+        sta wp
+        lda ColWHi,x
+        sta wp+1
+        lda #RAM_PIC
+        sta $3E
+        pla
+        sta (wp),y
+        jmp NuBack
+
+; WordAt: line A of the words to tptr and dslice, 12 characters of it. Keeps X. FarWord: A = its character Y. Keeps X.
+; Peek: A = the byte at sptr,Y in slice dslice. Changes X.
+        SUBROUTINE
+WordAt  tay
+        lda WordLo,y
+        sta tptr
+        lda WordHi,y
+        sta tptr+1
+        lda #SL_WORDS
+        sta dslice
+        lda #12
+        sta tlen
+        rts
+FarWord lda #SL_WORDS
+        sta $3F
+        lda (tptr),y
+        pha
+        lda curslice
+        sta $3F
+        pla
+        rts
+Peek    ldx dslice
+        stx $3F
+        lda (sptr),y
+        jmp NuBack
+
+; Keep: A to byte Y of the bank that keeps things. Kept: and back. Both keep X and Y.
+        SUBROUTINE
+Keep    stx low
+        ldx #RAM_KEEP
+        stx $3E
+        sta $F400,y
+        bne .b                  ; always: X is not 0
+Kept    stx low
+        ldx #RAM_KEEP
+        stx $3E
+        lda $F000,y
+.b      ldx curslice
+        stx $3F
+        ldx low
+        rts
+
+; NumOut: A to byte Y, 0-127, of the ring of numbers, which is kept twice over so that the kernel can read on past its end.
+NumOut  ldx #RAM_CHART
+        stx $3E
+        sta $F700,y
+        sta $F780,y
+        jmp NuBack
+
+; LastDay: the days in mon of yr, in A. Keeps X.
+        SUBROUTINE
+LastDay ldy mon
+LastOf  lda MonLen-1,y          ; or of month Y
+        cpy #2
+        bne .out
+        lda yr
+        beq .feb
+        and #3
+        bne .feb
+        lda #29
+        rts
+.feb    lda #28
+.out    rts
+MonLen  .byte 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+
+; ---------------------------------------------------------------- sound
+; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
+        SUBROUTINE
+Play0   ldx #0
+        beq .p
+Play1   ldx #1
+.p      sta sfx,x
+        lda #0
+        sta sfxt,x
+        rts
+
+        SUBROUTINE
+Sound   ldx #1
+.v      lda sfxt,x
+        beq .next
+        dec sfxt,x
+        jmp .n
+.next   ldy sfx,x
+        beq .n
+        lda SfxTab+3,y
+        beq .stop
+        sta sfxt,x
+        lda SfxTab,y
+        sta AUDC0,x
+        lda SfxTab+1,y
+        sta AUDF0,x
+        lda SfxTab+2,y
+        sta AUDV0,x
+        tya
+        clc
+        adc #4
+        sta sfx,x
+        bne .n
+.stop   sta AUDV0,x
+        sta sfx,x
+.n      dex
+        bpl .v
+        rts
+
+SfxTab  .byte 0
+SFX_HUSH  = * - SfxTab
+        .byte 0, 0, 0, 0
+SFX_TICK  = * - SfxTab
+        .byte 4, 17, 5, 1,   0, 0, 0, 0
+SFX_MOVE  = * - SfxTab
+        .byte 12, 14, 6, 2,  0, 0, 0, 0
+SFX_GO    = * - SfxTab
+        .byte 4, 29, 6, 5,   4, 23, 6, 5,   4, 19, 6, 9,   0, 0, 0, 0
+SFX_LAND  = * - SfxTab          ; a digit is done
+        .byte 6, 10, 10, 2,  6, 20, 7, 3,   0, 0, 0, 0
+SFX_DING  = * - SfxTab          ; a sum is done
+        .byte 4, 14, 8, 4,   4, 9, 8, 6,    4, 9, 4, 6,    4, 9, 2, 8,    0, 0, 0, 0
+SFX_PRINT = * - SfxTab          ; a day is printed
+        .byte 8, 2, 5, 1,    8, 5, 3, 1,    0, 0, 0, 0
+SFX_STOP  = * - SfxTab          ; there is no way there
+        .byte 6, 24, 6, 5,   0, 0, 0, 0
+
+        include "word_tables.inc"

@@ -1,0 +1,68 @@
+; BIORON for the Atari 2600: a birthday, the days since, and three waves that began on it.
+;
+; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K banks
+; of RAM. Room 0, in slice 0, asks for the two dates and counts the days. Room 1, in
+; slice 3, is the chart, which has a kernel of its own in the fixed slice
+; (cart_fixed.inc). tools/data.py makes the pictures, the words and the tables.
+
+        processor 6502
+
+SLICES          = 16            ; 32K. Each slice is 2K; the last is the kit's fixed slice
+SL_MENU         = 0             ; room 0: the dates and the days
+SL_PICS         = 1
+SL_WORDS        = 2
+SL_CHART        = 3             ; room 1: the chart
+SL_MOVES        = 4             ; and how its waves move
+RAM_CHART       = 1             ; the RAM bank its kernel reads: three pages of moves, and one of numbers
+RAM_KEEP        = 2             ; and the bank that keeps the two dates
+K_BORN          = 0             ; day, month, year of birth
+K_TODAY         = 3             ; and of today
+
+KIT_SCANLINES   = 1             ; a picture that does not flicker
+KIT_NO_MULTIPLY = 1
+KIT_NO_MULSA    = 1
+KIT_NO_CELLS    = 1
+KIT_NO_DOTS     = 1
+KIT_NO_HELP     = 1
+KIT_KEEP_SELECT = 1             ; SELECT goes back to the date without starting afresh
+
+        include "kit_defs.inc"
+        include "names.inc"
+
+        org ROOMZP
+        include "game_zp.inc"
+ZPEND
+        IF ZPEND > $F4
+            ECHO "the variables leave under 12 bytes for the stack"
+            ERR
+        ENDIF
+
+        seg code
+
+        org SL_MENU * $800
+        rorg $F000
+        include "game.inc"
+        ECHO "slice 0, the program:", [$F800 - *]d, "bytes free"
+
+        org SL_PICS * $800
+        rorg $F000
+        include "pics.inc"
+        ECHO "slice 1, the pictures:", [$F800 - *]d, "bytes free"
+
+        org SL_WORDS * $800
+        rorg $F000
+        include "words.inc"
+        ECHO "slice 2, the words:", [$F800 - *]d, "bytes free"
+
+        org SL_CHART * $800
+        rorg $F000
+        include "chart.inc"
+        ECHO "slice 3, the chart:", [$F800 - *]d, "bytes free"
+
+        org SL_MOVES * $800
+        rorg $F000
+        include "moves.inc"
+        ECHO "slice 4, the waves:", [$F800 - *]d, "bytes free"
+
+        SUBROUTINE              ; the kit's local labels start afresh
+        include "kit_fixed.inc"

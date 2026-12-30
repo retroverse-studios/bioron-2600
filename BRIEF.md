@@ -2,6 +2,8 @@
 
 Written 2026-12-26. Michael agreed to the name. Everything marked *proposed* is open. "The big one" is a web version, which would come later in a project of its own, `bioron`.
 
+**Since then:** the first cartridge was made on 2026-12-30. The waves run down the screen and not across, up and down move by a day, and left and right by a month. It is 32K and not the 4K to 8K guessed here. The [journal](JOURNAL.md) says why.
+
 ## What it is
 
 Three waves that begin on the day you were born: body, 23 days; feelings, 28 days; mind, 33 days. Up is a good day and down is a slow one. A day when a wave crosses the middle is "critical".
