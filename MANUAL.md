@@ -199,7 +199,7 @@ One of the mistakes is easy to see on your own chart. Some people counted an acc
 
 ## About this cartridge
 
-BIORON is made by RetroVerse Studios with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, its tests, the words and this manual, drew the title picture, and painted the cabinet on the web page. Michael liked the chart running down the screen, and kept it. He played it and found two pages cut to a third. He asked for the options, for a way straight to a chart for two, and for the jump to a birthday, and he asked for no other special days, because not everybody keeps the same ones. [How AI was used](AI-USE.md) has the full account.
+BIORON is made by RetroVerse Studios with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, its tests, the words and this manual, drew the title picture, and painted the box and the cabinet on the web page. Michael liked the chart running down the screen, and kept it. He played it and found two pages cut to a third. He asked for the options, for a way straight to a chart for two, and for the jump to a birthday, and he asked for no other special days, because not everybody keeps the same ones. [How AI was used](AI-USE.md) has the full account.
 
 Michael checks the work by playing it, and does not review the code line by line. Automated checks do that job: they play the cartridge with the stick, and compare every sum, every page and every line of the chart with the same sums done another way.
 

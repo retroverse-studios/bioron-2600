@@ -5,6 +5,7 @@
       "description": "The manual for BIORON, biorhythms for the Atari 2600: how to read the chart, how to do the sums with a pencil, where the idea came from, and what happened when it was tested." },
     { "from": "AI-USE.md", "to": "ai-use.html" },
     { "from": "JOURNAL.md", "to": "journal.html" },
-    { "from": "BRIEF.md", "to": "brief.html" }
+    { "from": "BRIEF.md", "to": "brief.html" },
+    { "from": "art/README.md", "to": "art.html" }
   ]
 }

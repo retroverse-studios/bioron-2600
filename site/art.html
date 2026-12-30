@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The art · BIORON for the Atari 2600</title>
+<meta name="description" content="raw/ has four paintings by an image model, juggernautXL_v9 through limn. tools/art.py finishes them, because the model cannot draw three waves that are right, or keep three colours apart. It puts…">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="page-art" style="--light: #ff9a3c; --dark: #3d1602">
+<nav class="bar">
+  <a class="brand" href="./">BIORON</a>
+  <a href="report.html">Charts</a>
+  <a href="manual.html">Manual</a>
+  <a href="print.html">Print</a>
+  <a href="journal.html">Journal</a>
+  <a href="ai-use.html">How made</a>
+</nav>
+<div class="doc-head">
+  <h1>The art</h1>
+  
+</div>
+<main class="doc-wrap">
+  
+  <article class="doc">
+<p><code>raw/</code> has four paintings by an image model, <code>juggernautXL_v9</code> through <code>limn</code>. <a href="https://github.com/retroverse-studios/bioron-2600/blob/main/tools/art.py"><code>tools/art.py</code></a> finishes them, because the model cannot draw three waves that are right, or keep three colours apart. It puts the chart in the machine's mouth and gives each part of the sea its colour. The chart on the paper is the console's own, from 11 September 1977, with the cartridge's sums.</p>
+<ul>
+<li><strong><code>box.png</code></strong>, on the box and the labels: 896 by 1152, seed 8, picked from about 20. The early ones were hi-fi equipment, or had made-up lettering, or came with oranges. One had the right cheerful face, so it became the reference picture for the rest.
+<ul>
+<li><strong>Words:</strong> Cartoon character: a happy boxy orange 1970s computer with a big round smiling face, two round tape reels for eyes, chrome trim, and one very long wide strip of white computer paper rolls out of its open mouth like a tongue, down to the floor and along it toward us in curls. Dark smoky amusement arcade behind, warm orange glow. Painted 1980s video game box art, airbrush illustration, dramatic light, rich colour, tall view, no text, no letters, no logos.</li>
+<li>It painted a yellow tongue and no paper, which left a good place for the real one.</li>
+</ul></li>
+<li><strong><code>machine.png</code></strong>, for the trailer: 1344 by 768, seed 2, picked from four. The same words about the face, "stands all alone in the middle of a vast dark empty amusement arcade at night, one spotlight on it", and the same reference.</li>
+<li><strong><code>pram.png</code></strong>, for the trailer: 1344 by 768, seed 2, picked from two. Seen from far away on a vast beach at dusk, one tiny old fashioned baby pram stands alone on wet sand in front of three colossal ocean waves rising behind it, the left wave glowing red, the middle wave glowing green, the right wave glowing blue, deep dark sky. (It painted one green wave.)</li>
+<li><strong><code>waves.png</code></strong>, for the trailer: 1344 by 768, seed 3, picked from four. A colossal curling green ocean wave, tall as a mountain, about to break over a tiny lighthouse, seen from the shore, spray and foam, black stormy sky, awe.</li>
+</ul>
+<p><a href="https://github.com/retroverse-studios/bioron-2600/blob/main/tools/compose_print.py"><code>tools/compose_print.py</code></a> sets all the lettering on the box and draws the cartridge's chart down the side. <a href="https://github.com/retroverse-studios/bioron-2600/blob/main/tools/poster.py"><code>tools/poster.py</code></a> draws the poster. No image model had a part in those, or in the title picture.</p>
+
+  </article>
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>BIORON is made by <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> with the help of generative AI models: <a href="ai-use.html">how</a>. This page is made from <code>art/README.md</code> in the <a href="https://github.com/retroverse-studios/bioron-2600">repository</a>.</p>
+  <p>Not made or endorsed by Atari.</p>
+</footer>
+</body>
+</html>

@@ -60,3 +60,10 @@ The page is a long strip of computer paper with holes down both sides, as an arc
 The history was looked up again, and some of it changed. Wilhelm Fliess, a nose doctor, said that both of his rhythms are in everybody, though he is often quoted as giving one to men and one to women. The 33-day wave rests on a man who seems to have published nothing. Casio's Biolator was sold in 1975, going by reports of the company's own exhibition, though one collector's list says 1976. There was a biorhythm cartridge for another console, the Bally Astrocade, so the manual does not say that this is the first.
 
 Terence Hines's review of 1998 has the best fact in it. Some studies counted an accident as a hit if it came on a crossing day or on the day before or after. We counted the days: more than half of them are that close to a crossing.
+
+**A box, labels, a poster and a trailer, 2026-12-30.** Michael asked for all four. The machine on the box is the one from the title screen, painted, with a chart for a tongue.
+
+- The image model was asked for a computer and painted hi-fi equipment covered in made-up lettering. Asked for a cartoon character that is a computer, it painted a face, and no lettering at all.
+- It could not make a red wave, a green one and a blue one. They came out one colour, or as a rainbow. So it painted one green sea and a program coloured it in three parts. The paper is drawn by a program too, and its chart is the console's own, starting on 11 September 1977.
+- The poster has every day from birth to day 21,252, when all three waves start again together. A row is 308 days, which is 11 of the 28-day wave, so the green wave is the same in every row while the other two slide past it. White flags mark the birthdays from 1 to 58. Between the first day and the last there are seven days when all three cross at once, and the poster rings them.
+- The trailer runs the console's chart down to 18 November 2035, its own day 21,252. The day was found by the sums and not chosen for the film.

@@ -44,8 +44,11 @@ test: $(ROM) site/report/data.js
 	$(PY) tests/test_game.py
 	node tests/test_report.mjs
 
-# The pages made from the documents, and the manual's PDF. Needs Node, pandoc, Chrome and the studio's landing-kit beside this folder.
+# The things to print, the pages made from the documents, and the manual's PDF. Needs Pillow, numpy, pdftoppm, Node, pandoc, Chrome and the studio's landing-kit beside this folder.
 site: site/report/data.js
+	python3 tools/art.py
+	python3 tools/poster.py site/print
+	python3 tools/compose_print.py site/print
 	node ../landing-kit/pages.mjs
 	node ../landing-kit/pages.mjs check
 
