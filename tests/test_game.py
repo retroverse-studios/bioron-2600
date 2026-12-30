@@ -46,6 +46,19 @@ class Game(Lab):
         super().__init__(ROM, SYM)
         self.quick()
 
+    narrow = None
+
+    def frame(self, *a, **k):
+        """And after every frame, the sprites are three copies each again, as the kit has them: the chart has one, and a page
+        drawn with those is only a third as wide."""
+        super().frame(*a, **k)
+        if self.n > 12 and self.narrow is None and (self.m.tia[NUSIZ0], self.m.tia[NUSIZ0 + 1], self.m.tia[CTRLPF]) != (6, 6, 0x10):
+            self.narrow = self.n, self.z("room")
+
+    def finish(self, out):
+        super().finish(out)
+        out.append((self.narrow is None, "every page has its whole width" + (f"; NOT: from frame {self.narrow[0]}, in room {self.narrow[1]}" if self.narrow else "")))
+
     def quick(self):
         """Jump over the picture's rows, which take 152 cycles each whatever is drawn, but for one frame in 25, which is run in full to
         see that the jump lands where the kernel does. The chart's own lines are always run in full. The kit's waits

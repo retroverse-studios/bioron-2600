@@ -35,3 +35,5 @@ Down is the page about how it works, the same as on every Fortune Machine. It sa
 - There are 15 whole pictures, so the cartridge went from 32K to 64K. There is plenty of room again, except in the program's first few slices.
 - RESET goes to the title now, and so do two minutes of nobody touching anything. The next person starts from 1 January 1980.
 - The test found one frame a line too long, when a friend's birthday is after today. The sums and the new date are now done in two frames.
+
+**A third of a page, the same day.** Michael played it and found that a friend's birthday, or another birthday, showed the day but no month or year. The title screen had changed the numbers of the program's rooms, and one check in the chart still had the old one. So the chart set the screen up for itself once more on its way out, and everything after it was a third as wide. The test had read the words from the console's memory, where they were whole. It now also checks, after every frame, that the display is set to show all of them.

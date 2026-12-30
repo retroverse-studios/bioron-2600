@@ -28,7 +28,8 @@ ChWork  cmp #0
         bpl .set
         jsr ChInput
         lda room                ; gone again?
-        beq .out
+        cmp #ROOM_CHART
+        bne .out
         jsr ChMove
         lda again
         beq .place
