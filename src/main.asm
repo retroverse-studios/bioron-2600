@@ -1,22 +1,28 @@
 ; BIORON for the Atari 2600: a birthday, the days since, and three waves that began on it.
 ;
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K banks
-; of RAM. Room 0, in slice 0, asks for the two dates and counts the days. Room 1, in
-; slice 3, is the chart, which has a kernel of its own in the fixed slice
+; of RAM. Room 0 is the title, title.inc, and room 3 is how it works, how.inc. Room 1, in
+; slice 0, asks for the two dates and counts the days. Room 2, in slice 3, is the chart, which has a kernel of its own in the fixed slice
 ; (cart_fixed.inc), and slice 5 is the reading that goes under it. tools/data.py makes the pictures, the words and the tables.
 
         processor 6502
 
-SLICES          = 16            ; 32K. Each slice is 2K; the last is the kit's fixed slice
-SL_MENU         = 0             ; room 0: the dates and the days
+SLICES          = 32            ; 64K, with room to spare. Each slice is 2K; the last is the kit's fixed slice
+SL_DATES        = 0             ; room 1: the dates and the days
 SL_PICS         = 1
 SL_WORDS        = 2
-SL_CHART        = 3             ; room 1: the chart
+SL_CHART        = 3             ; room 2: the chart
 SL_MOVES        = 4             ; and how its waves move
 SL_READ         = 5             ; the reading, under the chart
 SL_SAYS         = 6             ; and its words: 28 readings here, 28 in the next and 14 in the one after
 IN_SLICE        = 28
 SL_PAIR         = 9             ; the waves' moves again, for two people on one of them
+SL_MENU         = 10            ; room 0: the title, and its pictures after the first in slices 11 to 17
+SL_HOW          = 18            ; room 3: how it works
+ROOM_DATES      = 1
+ROOM_CHART      = 2
+ROOM_HOW        = 3
+HOW_BACK        = 0             ; where it goes back to
 RAM_CHART       = 1             ; the RAM bank its kernel reads: three pages of moves, and one of numbers
 RAM_KEEP        = 2             ; and the bank that keeps the dates
 K_BORN          = 0             ; day, month, year of birth
@@ -45,7 +51,7 @@ ZPEND
 
         seg code
 
-        org SL_MENU * $800
+        org SL_DATES * $800
         rorg $F000
         include "game.inc"
         ECHO "slice 0, the program:", [$F800 - *]d, "bytes free"
@@ -88,6 +94,16 @@ ZPEND
         org SL_PAIR * $800
         rorg $F000
         include "pairs.inc"
+
+        org SL_MENU * $800
+        rorg $F000
+        include "title.inc"
+        ECHO "slice 10, the title:", [$F800 - *]d, "bytes free"
+        include "title_pics.inc"
+
+        org SL_HOW * $800
+        rorg $F000
+        include "how.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

@@ -18,12 +18,21 @@ $(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/ink.py tools/r
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 
-$(ROM): $(SRC) $(GEN)/font.inc $(GEN)/pics.inc
+$(GEN)/title_say.inc: tools/title.py tools/data.py tools/font.py tools/ink.py
+	@mkdir -p $(GEN)
+	$(PY) tools/title.py $(GEN)
+$(GEN)/how_pic.inc: tools/how.py tools/qr.py tools/font.py words/how.txt
+	@mkdir -p $(GEN)
+	$(PY) tools/how.py $@
+
+$(ROM): $(SRC) $(GEN)/font.inc $(GEN)/pics.inc $(GEN)/title_say.inc $(GEN)/how_pic.inc
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
-	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
+	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
+	$(PY) tests/test_how.py
+	$(PY) tests/test_title.py
 	$(PY) tests/test_game.py
 
 .PHONY: all test

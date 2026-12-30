@@ -32,6 +32,7 @@ ROM, SYM = (os.path.join(ROOT, "build", "bioron." + e) for e in ("bin", "sym"))
 WSYNC, NUSIZ0, COLUP0, COLUBK, CTRLPF, GRP0 = 0x02, 0x04, 0x06, 0x09, 0x0A, 0x1B
 OBJECTS = {"m0": (0x12, 0x22, 0x1D), "m1": (0x13, 0x23, 0x1E), "bl": (0x14, 0x24, 0x1F)}     # reset, motion, enable
 HMOVE, HMCLR = 0x2A, 0x2B
+TITLE, DATES, CHART = 0, 1, 2                     # the rooms
 D = datetime.date
 FIRST, LAST = D(1900, 1, 1), D(2099, 12, 31)
 
@@ -104,8 +105,17 @@ class Game(Lab):
         return not any(self.z(v) for v in ("dl", "lhalf", "dm", "du")) and self.z("dg") == self.z("dgend")
 
     def ask(self):
-        self.until(lambda: self.z("room") == 0 and self.z("state") == 0 and not self.z("clearing") and self.z("mon"))
+        while self.z("room") == TITLE:
+            self.coin()
+        self.until(lambda: self.z("room") == DATES and self.z("state") == 0 and not self.z("clearing") and self.z("mon"))
         self.until(self.drawn)
+
+    def coin(self):
+        """From the title, to the dates."""
+        self.frames(12)                         # it may be only just switched on
+        self.until(lambda: not self.z("clearing"))
+        self.press(fire=True)
+        self.until(lambda: self.z("room") == DATES and not self.z("clearing"))
 
     def set(self, d):
         """The date on show to d, with the stick, the shorter way round. The month first, so that the day has its whole range."""
@@ -137,7 +147,7 @@ class Game(Lab):
         self.until(self.printed_yet)
 
     def printed_yet(self):
-        return self.z("room") == 1 and self.z("step") == 0x80 and self.z("paper") == model.LINES and self.still()
+        return self.z("room") == CHART and self.z("step") == 0x80 and self.z("paper") == model.LINES and self.still()
 
     def still(self):
         return not any(self.z(v) for v in ("goal", "left", "dl", "again"))
@@ -159,7 +169,7 @@ class Game(Lab):
         got = [self.small(r) for r in (50, 56, 62, 68, 74)]
         inks = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
         want = reading.menu(self.z("view") != 0)
-        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x06 for i in range(3)] + [0x1C]
+        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x08 for i in range(3)] + [0x1C]
         return None if ok else f"the menu is {got} in {inks}, not {want}"
 
     def choose(self, i):
@@ -183,8 +193,8 @@ class Game(Lab):
         """The chart for two, from any chart: the friend's birthday straight into the RAM, and past the question."""
         self.keep(6, d)
         self.choose(0)
-        self.until(lambda: self.z("who") == 2 and self.z("room") == 0)
-        while self.z("room") == 0:
+        self.until(lambda: self.z("who") == 2 and self.z("room") == DATES)
+        while self.z("room") == DATES:
             self.press(fire=True)
         self.printed()
 
@@ -276,7 +286,7 @@ class Game(Lab):
         while self.z("who") == 0:               # fire moves from the day to the month to the year, and then on
             self.press(fire=True)
         self.ask()
-        while self.z("room") == 0:
+        while self.z("room") == DATES:
             self.press(fire=True)
         self.printed()
 
@@ -392,7 +402,7 @@ def played(job):
         got = g.small(56 + 6 * i)
         out.append((got == want, f"{name}: {got}"))
     seen = []
-    g.until(lambda: g.z("room") == 1 and g.z("step") == 0x80)
+    g.until(lambda: g.z("room") == CHART and g.z("step") == 0x80)
     while g.z("paper") < model.LINES:                   # it comes out a line at a time
         rows = g.beam()
         seen.append(len(rows))
@@ -480,7 +490,7 @@ def ways(_):
     out.append((g.day() == D(2000, 2, 29), "after the reading, the menu goes back to today"))
     g.choose(1)
     g.frames(3)
-    out.append((g.z("page") == 0 and g.z("room") == 1 and g.z("paper") == model.LINES, "and from today's reading, to the chart, with nothing printed again"))
+    out.append((g.z("page") == 0 and g.z("room") == CHART and g.z("paper") == model.LINES, "and from today's reading, to the chart, with nothing printed again"))
     g.again()
     bad = g.check_chart(D(2000, 2, 29), D(2000, 2, 29))
     out.append((bad is None, "which has its own words back" + (f"; NOT: {bad}" if bad else "")))
@@ -512,7 +522,7 @@ def ways_two(_):
     while g.z("who") == 0:
         g.press(fire=True)
     g.ask()
-    while g.z("room") == 0:
+    while g.z("room") == DATES:
         g.press(fire=True)
     g.printed()
     g.choose(0)

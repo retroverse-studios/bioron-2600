@@ -4,7 +4,8 @@
 
 pics.inc     slice 1: the opening picture (96 dots by 36 rows) and the large digits (16 by 36)
 words.inc    slice 2: the letters of the middle line (8 by 10) and every line of small words, 24 cells each
-tables.inc   the addresses the dates' room looks up, and the names of the words
+tables.inc   the addresses the dates' room looks up
+names.inc    the names of the words, which are 24 bytes each, and the colours
 moves.inc    slice 4: how the three waves move from line to line, and where they are on each
 pairs.inc    slice 9: the moves again, each wave's for the left of the paper and for the right, for two people on one wave
 reading*.inc the readings, 28 to a slice, and what the reading's room looks up
@@ -141,20 +142,18 @@ def main(out):
         for d in "0123456789 ":
             bytes_(f, columns(big(d)))
     with new("words.inc") as f:
+        f.write("Words\n")                     # first, because WordAt wants it at the start of a page
+        for _, text in WORDS:
+            bytes_(f, [ord(c) for c in line(text)])
         f.write("Med\n")
         for ch in MED_ORDER:
             bytes_(f, columns(med(ch)))
-        f.write("Words\n")
-        for _, text in WORDS:
-            bytes_(f, [ord(c) for c in line(text)])
     with new("names.inc") as f:
         for i, (name, _) in enumerate(WORDS):
             f.write(f"W_{name} = {i}\n")
         for name, c in zip(("C_BODY", "C_FEEL", "C_MIND"), COLOURS):
             f.write(f"{name} = ${c:02X}\n")
         f.write(f"C_TELLS = ${TELLS:02X}\nC_DOES = ${DOES:02X}\nLINES = {model.LINES}\n")
-    with new("word_tables.inc") as f:
-        table(f, "Word", [f"Words+{i * 24}" for i in range(len(WORDS))])
     with new("tables.inc") as f:
         table(f, "Logo", [f"Logo+{c * H}" for c in range(12)])
         table(f, "Digit", [f"Digits+{i * 2 * H}" for i in range(11)])

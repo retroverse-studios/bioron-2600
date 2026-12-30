@@ -122,7 +122,7 @@ rbit    = who                   ; the line that is ready to draw. Nothing asks f
         bne .p                  ; always
 .does1  inx
         bne .does               ; always
-C_QUIET = $06
+C_QUIET = $08                   ; tools/ink.py has the rule
 ReadInk .byte 0, C_BODY, C_FEEL, C_MIND, C_TELLS, C_TELLS
 DimInk  .byte C_BODY & $F0 | 2, C_FEEL & $F0 | 2, C_MIND & $F0 | 2
 InkAt   .byte inkB, inkF, inkM

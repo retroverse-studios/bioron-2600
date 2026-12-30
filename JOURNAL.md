@@ -25,3 +25,13 @@ There are 70 readings, two for each way a wave can be and for each kind of day, 
 Fire then reads the gap: “ALWAYS 7 DAYS APART”, and a line or two about what that is like. There are 12 of these, for four sizes of gap on each wave, and a pair always gets the same ones. The reading now ends with a menu, WHAT NEXT?, as the other machines have, and the friend is on it. The machine knows them only as FRIEND.
 
 Holding the stick down used to leave the last line under the chart behind, because each new day started the words again from the top. Now they finish first and are then done once more. The test holds the stick for 200 frames, and no line is more than a day old.
+
+**A title screen, 2026-12-30.** Michael said to start on it. The cabinet painted for the series has a round screen and a slot for paper, and the readings have the voice of a machine that is very sure of itself. So the title is the machine, with a face: reels of tape for eyes, its wave for a mouth, a coin slot for a nose, and the paper for a tongue. The reels turn and the wave goes by. Fire turns the coin on its edge and drops it in, the machine lights up in every colour, and the paper comes out.
+
+The upper line of words is white and the lower one is yellow, as on the others. The machine says “NEVER WRONG, IT SAYS.” The next line says “NOBODY ELSE SAYS SO.”
+
+Down is the page about how it works, the same as on every Fortune Machine. It says that the idea has been tested and does not work. The figure behind that was checked first: PubMed has Terence Hines's review of 1998, which looked at 134 studies. It is not on the screen, because some of the 134 said they had found something and he found mistakes in them. The code behind the page is for the manual, which is not written yet, so it has nowhere to go.
+
+- There are 15 whole pictures, so the cartridge went from 32K to 64K. There is plenty of room again, except in the program's first few slices.
+- RESET goes to the title now, and so do two minutes of nobody touching anything. The next person starts from 1 January 1980.
+- The test found one frame a line too long, when a friend's birthday is after today. The sums and the new date are now done in two frames.

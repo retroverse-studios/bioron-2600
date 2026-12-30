@@ -9,7 +9,7 @@
 ;   Peek      one byte of a data slice
 ;   Keep, Kept  one byte of the bank that keeps the dates
 ;   MoveOut, NumOut   to the chart's bank: 32 bytes of the waves' moves, and a row of a number
-;   WordAt, FarWord, LastDay, Play0, Play1, Sound
+;   WordAt, FarWord, LastDay, Play0, Play1, Sound, Idle
 ;
 ; NuKernel and its copies are NUMERON's, and Many Worlds' before that.
 
@@ -287,10 +287,18 @@ NuPut   pha
 ; WordAt: line A of the words to tptr and dslice, 12 characters of it. Keeps X. FarWord: A = its character Y. Keeps X.
 ; Peek: A = the byte at sptr,Y in slice dslice. Changes X.
         SUBROUTINE
-WordAt  tay
-        lda WordLo,y
+WordAt  ldy #0                  ; 24 bytes a line: 8 and 16
+        sty tptr+1
+        asl
+        asl
+        asl
         sta tptr
-        lda WordHi,y
+        asl
+        rol tptr+1
+        adc tptr                ; Words begins a page
+        sta tptr
+        lda tptr+1
+        adc #>Words
         sta tptr+1
         lda #SL_WORDS
         sta dslice
@@ -359,6 +367,25 @@ LastOf  lda MonLen-1,y          ; or of month Y
 MonLen  .byte 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
 ; ---------------------------------------------------------------- sound
+; Idle: RESET, or two minutes of nothing, goes to the title.
+        SUBROUTINE
+Idle    ldx #0
+        lda btnNew
+        lsr
+        bcs .title
+        lda btnNew
+        ora joy
+        bne .z
+        lda frame
+        bne .r
+        inc idle
+        lda idle
+        cmp #28
+        bne .r
+.title  stx nextroom
+.z      stx idle
+.r      rts
+
 ; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
         SUBROUTINE
 Play0   ldx #0
@@ -398,10 +425,10 @@ Sound   ldx #1
         rts
 
 SfxTab  .byte 0
+SFX_TICK  = * - SfxTab
+        .byte 4, 17, 5, 1
 SFX_HUSH  = * - SfxTab
         .byte 0, 0, 0, 0
-SFX_TICK  = * - SfxTab
-        .byte 4, 17, 5, 1,   0, 0, 0, 0
 SFX_MOVE  = * - SfxTab
         .byte 12, 14, 6, 2,  0, 0, 0, 0
 SFX_GO    = * - SfxTab
@@ -414,5 +441,3 @@ SFX_PRINT = * - SfxTab          ; a day is printed
         .byte 8, 2, 5, 1,    8, 5, 3, 1,    0, 0, 0, 0
 SFX_STOP  = * - SfxTab          ; there is no way there
         .byte 6, 24, 6, 5,   0, 0, 0, 0
-
-        include "word_tables.inc"

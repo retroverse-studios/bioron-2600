@@ -7,6 +7,7 @@ BIORON is made with the help of generative AI models. This page says what they d
 - **The brief.** Looked up the history, suggested the name and how it could work on the console, and wrote [`BRIEF.md`](BRIEF.md).
 - **The cartridge.** Designed the chart that runs down the screen, and wrote the 6502 assembly code, the Python programs that make its tables and pictures, the sounds and the words.
 - **The readings.** Wrote all 70 for one person and the 12 for two, and chose which kind of day gets which.
+- **The title.** Drew the machine with a face, in code, after the cabinet painted for the series' page, and wrote the page about how it works.
 - **The tests.** Wrote the model of the sums and the program that plays the cartridge and checks it.
 - **The page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote. A program drew the three waves on its screen.
 - **The documents.** Wrote the README, the journal and this page.

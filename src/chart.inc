@@ -1,4 +1,4 @@
-; chart.inc: the kit's room 1, the chart. Its kernel is ChKernel, in cart_fixed.inc.
+; chart.inc: the kit's room 2, the chart. Its kernel is ChKernel, in cart_fixed.inc.
 ;
 ; It comes out of a slot at the bottom of the screen a line at a time, from
 ; twelve days before today to twelve days after. Then the stick runs the paper
@@ -21,7 +21,8 @@ CH_TICKS = TEXT_TICKS + 16      ; half a line of words, and making it
 ChWork  cmp #0
         beq .first
         jmp ChUnits
-.first  jsr Sound
+.first  jsr Idle
+        jsr Sound
         bit step
         bvs .new                ; $FF: just arrived
         bpl .set

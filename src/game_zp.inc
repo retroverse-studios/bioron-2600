@@ -51,6 +51,7 @@ head    ds 1                    ; the top line's words. Chart: the last line's
 iris    ds 1                    ; the picture opens and closes from its middle, by colour alone: 0 shut to 9 open
 irisT   ds 1                    ; where it is going
 page    ds 1                    ; the chart: 0, or which page of the reading is under it
+idle    = cur                   ; turns of `frame`, 256 each, since anything was touched. The kit's cursor, which this cartridge does not have
 ; The chart borrows these for the colours of the waves and of the numbers.
 inkB    = iris
 inkF    = irisT

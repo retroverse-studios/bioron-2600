@@ -1,4 +1,4 @@
-; game.inc: the kit's room 0. It asks for a birthday and for today's date, and counts the days between.
+; game.inc: the kit's room 1. It asks for a birthday and for today's date, and counts the days between.
 ;
 ; Entering a date: up and down change the day, month or year, left and right
 ; move between them, fire goes on. It is NUMERON's. Then the days: a counter
@@ -27,17 +27,6 @@ UND_TICKS = 34                  ; the mark
 BIG_TICKS = 21                  ; a column of the large picture
 
         SUBROUTINE
-BiInit  lda #0                  ; switched on: 1 January 1980, 1 January 2027, and 1980 again for a friend
-        sta room
-        ldy #8
-.d      lda First,y
-        jsr Keep
-        dey
-        bpl .d
-        bmi AskBorn             ; always
-
-First   .byte 1, 1, 80, 1, 1, 127, 1, 1, 80
-
 AskBorn lda #0
         beq Ask
 AskToday
@@ -126,10 +115,12 @@ Split   ldx #0
         SUBROUTINE
 BiWork  cmp #0
         bne Units
+        jsr Idle
         jsr Sound
         jsr Input
         lda room                ; gone to the chart, which has other uses for what Units looks at
-        bne .out
+        lsr
+        bcc .out
         lda fast                ; from the chart, by way of the sums: nothing to see
         cmp #2
         beq .out
@@ -309,6 +300,7 @@ DateInput
         SUBROUTINE
 PairSums
         ldx step
+        bmi .early
         inc step
         dex
         beq .over
@@ -321,7 +313,10 @@ PairSums
         lda #2                  ; step 0
         jsr Days
         bcs .born
-        lda #2
+        lda #$FF                ; not born yet: say so in the next frame, for this one has no time left
+        sta step
+        rts
+.early  lda #2
         sta who
         jsr GetDate             ; Days left today's
         lda #W_EARLY2
