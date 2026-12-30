@@ -69,3 +69,5 @@ Terence Hines's review of 1998 has the best fact in it. Some studies counted an 
 - The trailer runs the console's chart down to 18 November 2035, its own day 21,252. The day was found by the sums and not chosen for the film.
 
 **The sheet comes off, 2026-12-30.** Michael said yes to the trailer. It ends with "Play it now in your browser", so the page had to be able to do that first. The cabinet is lit, the page has buttons for the stick and fire, and the trailer plays in place of the cabinet. RUNON is the last machine under a sheet.
+
+**2026-12-30, for fun.** Michael wanted to be sure that people know these are for fun, in all seven machines and in the same way. This was the only cartridge that already said so on its own screen. The web page has a part called "What this is" now, in the same words as the others.

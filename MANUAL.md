@@ -2,7 +2,7 @@
 
 A biorhythm computer for the Atari 2600. Give it your birthday and it prints three waves, for your body, your feelings and your mind. Then it tells you, with great confidence, what sort of day you are having.
 
-The sums are exact. The idea has been tested many times, and it does not work. There is no scientific evidence that it tells anybody anything, and nothing here predicts anything. The machine has not been told.
+**It is for fun.** The sums are exact. The idea has been tested many times, and it does not work. There is no scientific evidence that it tells anybody anything, and nothing here predicts anything. The machine has not been told.
 
 ## Switch it on
 
