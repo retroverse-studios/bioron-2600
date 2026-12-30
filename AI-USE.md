@@ -1,6 +1,6 @@
 # How AI was used
 
-BIORON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-30: a brief, a page, and a first cartridge.
+BIORON is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-30: a brief, a page, a first cartridge, and a report page for its charts.
 
 ## What generative AI models did
 
@@ -8,6 +8,7 @@ BIORON is made with the help of generative AI models. This page says what they d
 - **The cartridge.** Designed the chart that runs down the screen, and wrote the 6502 assembly code, the Python programs that make its tables and pictures, the sounds and the words.
 - **The readings.** Wrote all 70 for one person and the 12 for two, and chose which kind of day gets which.
 - **The title.** Drew the machine with a face, in code, after the cabinet painted for the series' page, and wrote the page about how it works.
+- **The QR code and the page it opens.** Wrote the code that draws the QR code on the console, and the page that prints the chart as a strip of paper, with its design, words and script.
 - **The tests.** Wrote the model of the sums and the program that plays the cartridge and checks it.
 - **The page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote. A program drew the three waves on its screen.
 - **The documents.** Wrote the README, the journal and this page.
@@ -20,14 +21,15 @@ I have followed the Atari 2600 scene for years and I am not an expert on this ma
 
 ## What AI did not make
 
-The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Wilhelm Fliess, Hermann Swoboda and Alfred Teltscher thought of the three cycles. The lab kit under the cartridge is this studio's own, made in the same way. dasm assembles the code. Casio’s Biolator of 1975 and the arcade machines of the time did these sums long before this. The brief lists where the facts came from.
+The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Wilhelm Fliess, Hermann Swoboda and Alfred Teltscher thought of the three cycles. The lab kit under the cartridge is this studio's own, made in the same way. dasm assembles the code. Casio’s Biolator, a calculator of the 1970s, and the arcade machines of the time did these sums long before this. The brief lists where the facts came from.
 
 ## How the work is checked
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - A program plays the cartridge with the joystick, in an emulator of the console's processor that counts every cycle. It enters dates, reads the count and the sums off the screen, and works out where each wave is on every line of the chart. It compares them all with the same sums done in Python, for pairs of dates from 1900 to 2099, chosen so that every reading comes up, and it reads every page. It does the same for pairs of people, on all three waves. It changes each option and checks that every screen follows it, down to every dot, and that sound off means no sound. It also presses buttons at random, and checks that every frame has the right number of lines.
-- The page was opened by a program at four screen sizes. It lifted the sheet and looked for errors.
+- It compares the QR code with one made in Python, square by square, for every pair of dates it plays, and a separate program read one off a picture of the screen. Another test compares the report page's dates, heights and words with the cartridge's for 3,000 charts, and feeds the page broken links and files.
+- The front page and the report were opened by a program at several screen sizes. It lifted the sheet, used the report's buttons and looked for errors.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/bioron-2600/issues) or send a pull request.
 

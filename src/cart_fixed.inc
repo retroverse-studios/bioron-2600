@@ -342,6 +342,23 @@ NuPut   pha
         sta (wp),y
         jmp NuBack
 
+; The QR code's: what must run while its bank of RAM is in the window. SABLON's.
+;   QrPut   A to the RAM at wp, and Y        QrTurn  the dots qmask of byte X, turned over
+;   QrShow  the kernel, in the RAM
+QrPut   ldx #RAM_QR
+        stx $3E
+        sta (wp),y
+        jmp NuBack
+QrTurn  lda #RAM_QR
+        sta $3E
+        lda $F000,x
+        eor qmask
+        sta $F000+WOFF,x
+        jmp NuBack
+QrShow  lda #RAM_QR
+        sta $3E
+        jmp $F100               ; QrKern's copy
+
 ; WordAt: line A of the words to tptr and dslice, 12 characters of it. Keeps X. FarWord: A = its character Y. Keeps X.
 ; Peek: A = the byte at sptr,Y in slice dslice. Changes X.
         SUBROUTINE

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your chart: BIORON for the Atari 2600</title>
+<meta name="description" content="A biorhythm chart from the BIORON cartridge, on a long strip of computer paper. Save it, print it, or make one here.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="report/report.css">
+<script type="module" src="report/report.js"></script>
+</head>
+<body class="page-report" style="--light: #ff9a3c; --dark: #3d1602">
+<nav class="bar">
+  <a class="brand" href="./">BIORON</a>
+  <a href="report.html" aria-current="page">Charts</a>
+  <a href="https://github.com/retroverse-studios/bioron-2600/blob/main/JOURNAL.md">Journal</a>
+  <a href="https://github.com/retroverse-studios/bioron-2600/blob/main/AI-USE.md">How made</a>
+</nav>
+<main>
+<noscript><p class="notice">This page needs JavaScript to work out the chart.</p></noscript>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<div class="desk">
+<article id="report" hidden>
+  <h1 id="title" tabindex="-1"></h1>
+  <div class="paper" id="paper"></div>
+  <p class="more"><button type="button" id="longer">Print four more weeks</button></p>
+</article>
+
+<div class="side">
+<section id="move" hidden>
+  <h2>Another day</h2>
+  <p class="act"><button type="button" id="before">Day before</button> <button type="button" id="after">Day after</button> <button type="button" id="today">Today</button> <button type="button" id="birthday">Next birthday</button></p>
+</section>
+
+<form id="keep" hidden>
+  <label class="wide" for="asked">Whose chart is it?</label>
+  <input id="asked" maxlength="140" autocomplete="off" placeholder="Only if you want to write it down">
+  <button class="go" id="save">Save</button>
+  <button type="button" id="print">Print</button>
+  <p class="small wide">The name is kept in this browser, on this device, and nowhere else.</p>
+</form>
+
+<section id="howto">
+  <h1>Your charts</h1>
+  <p>After a reading on the cartridge, choose SEND TO MY PHONE. It draws a code, and a phone’s camera opens it on this page.</p>
+</section>
+
+<section id="make">
+  <h2>Make a chart here</h2>
+  <form id="lay">
+    <label for="born">Your birthday</label><input type="date" id="born" min="1900-01-01" max="2099-12-31" required>
+    <label for="day">The day</label><input type="date" id="day" min="1900-01-01" max="2099-12-31" required>
+    <label for="friend">A friend’s birthday, if you like</label><input type="date" id="friend" min="1900-01-01" max="2099-12-31">
+    <button class="go">Print the chart</button>
+  </form>
+</section>
+
+<section id="private">
+  <h2>Private, unless you share it</h2>
+  <p>No server gets your dates. They are in the part of the link after the #, and a browser keeps that part to itself.</p>
+  <p id="sharing" hidden>If you want to share the chart, send somebody the link. The dates are scrambled in it, so nobody reads them at a glance, but whoever has the link can open it. It has your birthday in it, and your friend’s if there is one. The name you wrote down is never in it.</p>
+  <p id="copying" hidden><button type="button" id="copy">Copy the link</button> <span id="copied" role="status"></span></p>
+</section>
+
+<section id="shelf">
+  <h2>Saved here</h2>
+  <p id="none">Nothing saved yet.</p>
+  <ul id="list"></ul>
+  <p class="small">If you clear the browser’s data they go too, so keep an archive.</p>
+  <p class="act"><button type="button" id="export">Save an archive</button> <button type="button" id="import">Load an archive</button></p>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+</div>
+</div>
+</main>
+<footer>
+  <p>It is for fun. There is no scientific evidence that it tells you anything, and nothing here predicts anything.</p>
+  <p>BIORON is made by <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> with the help of generative AI models: <a href="https://github.com/retroverse-studios/bioron-2600/blob/main/AI-USE.md">how AI was used</a>.</p>
+  <p>Not made or endorsed by Atari.</p>
+</footer>
+</body>
+</html>

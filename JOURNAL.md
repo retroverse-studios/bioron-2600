@@ -46,3 +46,11 @@ Down is the page about how it works, the same as on every Fortune Machine. It sa
 - The menu has a new line, YOUR NEXT BIRTHDAY. Somebody born on 29 February has it on the 28th in the other years. That is a choice, and some people keep 1 March.
 
 The solid title needs all 15 of its pictures twice, each with a different loop to draw them, so only three 2K slices of the 64K are empty now. The sums, the sounds and the days going by moved to a slice of their own, because the program's first slice was full. The tests found three faults in the first version: the chart looked for a birthday before it had printed anything, some frames were too long, and the stack came too close to the variables.
+
+**A chart on the phone, 2026-12-30.** Michael said yes to the QR code and its page. SEND TO MY PHONE is the first line of the menu, and it draws a code as the other machines do. The code holds 25 digits: three by chance, your birthday, the day in the middle of the chart, a friend's birthday if there is one, and which wave was showing. They are scrambled and sit after the # in the link, so no server gets them. Fire goes back, and the same chart is printed again.
+
+The page is a long strip of computer paper with holes down both sides, as an arcade machine might have printed it. It has the cartridge's words, then a row for each day with the waves drawn down it, then the days when a wave crosses. A chart for two gives each wave its own column, with you as a line and the friend as dots, because there is room for all three. On a chart for one, the waves carry their letters, so nobody has to tell them apart by colour. Buttons move the day, print four more weeks, save, and delete with an undo. A chart can be made there from dates too.
+
+- The menu lost its heading, WHAT NEXT?, to make room for the new line. The page before it asks the same thing.
+- The first code had a digit too many at the end, and the frames around it were a line or more too long. The test found both.
+- The day's row was dark at first, and the waves could not be seen crossing it. It is yellow now.

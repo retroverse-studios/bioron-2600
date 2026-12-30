@@ -9,7 +9,10 @@ DASM_INC := $(shell dirname $$(dirname $$(readlink -f $$(which dasm))))/machines
 PY       := python3
 SRC      := $(wildcard src/*.asm src/*.inc $(KIT)/src/*.inc)
 
-all: $(ROM)
+all: $(ROM) site/report/data.js
+
+site/report/data.js: tools/web_data.py tools/reading.py tools/model.py tools/title.py words/readings.txt words/two.txt
+	$(PY) tools/web_data.py
 
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
@@ -25,16 +28,21 @@ $(GEN)/how_pic.inc: tools/how.py tools/qr.py tools/font.py words/how.txt
 	@mkdir -p $(GEN)
 	$(PY) tools/how.py $@
 
-$(ROM): $(SRC) $(GEN)/font.inc $(GEN)/pics.inc $(GEN)/title_say.inc $(GEN)/how_pic.inc
+$(GEN)/qr_base.inc: tools/qr.py
+	@mkdir -p $(GEN)
+	$(PY) tools/qr.py $(GEN)
+
+$(ROM): $(SRC) $(GEN)/qr_base.inc $(GEN)/font.inc $(GEN)/pics.inc $(GEN)/title_say.inc $(GEN)/how_pic.inc
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
 	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
-test: $(ROM)
+test: $(ROM) site/report/data.js
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_how.py
 	$(PY) tests/test_title.py
 	$(PY) tests/test_options.py
 	$(PY) tests/test_game.py
+	node tests/test_report.mjs
 
 .PHONY: all test
 .DELETE_ON_ERROR:

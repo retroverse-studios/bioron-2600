@@ -20,6 +20,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import model                                    # noqa: E402
+import qr                                       # noqa: E402
 from data import COLOURS, MED, big, med         # noqa: E402
 from font import G, uncells                     # noqa: E402
 from labtest import Lab, report                 # noqa: E402
@@ -32,7 +33,7 @@ ROM, SYM = (os.path.join(ROOT, "build", "bioron." + e) for e in ("bin", "sym"))
 WSYNC, NUSIZ0, COLUP0, COLUBK, CTRLPF, GRP0 = 0x02, 0x04, 0x06, 0x09, 0x0A, 0x1B
 OBJECTS = {"m0": (0x12, 0x22, 0x1D), "m1": (0x13, 0x23, 0x1E), "bl": (0x14, 0x24, 0x1F)}     # reset, motion, enable
 HMOVE, HMCLR = 0x2A, 0x2B
-TITLE, DATES, CHART = 0, 1, 2                     # the rooms
+TITLE, DATES, CHART, QR = 0, 1, 2, 5                    # the rooms
 D = datetime.date
 FIRST, LAST = D(1900, 1, 1), D(2099, 12, 31)
 
@@ -182,20 +183,20 @@ class Game(Lab):
         got = [self.small(r) for r in (50, 56, 62, 68, 74)]
         inks = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
         want = reading.menu(self.z("view") != 0)
-        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x08 for i in range(4)]
+        ok = got == want and inks == [0x1C if i == self.z("pick") else 0x08 for i in range(5)]
         return None if ok else f"the menu is {got} in {inks}, not {want}"
 
     def choose(self, i):
         bad = self.menu()
         assert not bad, bad
         while self.z("pick") != i:
-            self.press("D" if (i - self.z("pick")) % 4 in (1, 2) else "U")
+            self.press("D" if (i - self.z("pick")) % 5 in (1, 2) else "U")
         assert not self.menu(), self.menu()
         self.press(fire=True)
 
     def again(self):
         """Through the reading and the menu, to today's chart."""
-        self.choose(2)
+        self.choose(3)
         self.printed()
 
     def today(self):
@@ -205,7 +206,7 @@ class Game(Lab):
     def friend(self, d):
         """The chart for two, from any chart: the friend's birthday straight into the RAM, and past the question."""
         self.keep(6, d)
-        self.choose(0)
+        self.choose(1)
         self.until(lambda: self.z("who") == 2 and self.z("room") == DATES)
         while self.z("room") == DATES:
             self.press(fire=True)
@@ -292,6 +293,29 @@ class Game(Lab):
         return None
 
     read = frozenset()
+
+    def check_phone(self, born, friend=None):
+        """The QR code of the chart on show, square by square against tools/qr.py, and the same chart printed again after it. -> what is wrong, or None"""
+        day, wave = self.day(), self.z("view")
+        self.choose(0)
+        self.until(lambda: self.z("room") == QR and not self.z("clearing") and self.z("qready") and self.z("qstep") == self.sym["QS_DONE"], 300)
+        self.frames(3)
+        n = qr.SIZES[qr.VERSION][0]
+        shown, found = bytes(self.m.e3ram[self.sym["RAM_QR"]][:6 * n]), ""
+        for spots in qr.path(qr.VERSION):           # the bits, off the picture
+            for y, x in spots:
+                k, bit = qr.strip(qr.VERSION, x)
+                found += str(int(bool(shown[k * n + n - 1 - y] & bit) ^ ((y + x) % 2 == 0)))
+        key = [int(ch) for ch in f"{int(found[len(qr.FIXED) + 14:][:10], 2):03d}"]
+        want = qr.message(born, day, friend, wave, key)
+        bad = None if shown == bytes(qr.picture(qr.VERSION, qr.bioron(want))) else f"the QR code for {born}, {day}, {friend}, {wave}"
+        self.link = want
+        self.press(**({"fire": True} if self.n % 2 else {"select": True}))
+        self.until(lambda: self.z("room") == CHART and not self.z("clearing"))
+        self.printed()
+        return bad or (self.check_pair(wave - 1, born, friend, day) if friend else self.check_chart(born, day))
+
+    link = None
 
     def first_chart(self):
         """From the birthday, with the dates as they stand, hurrying through the sums."""
@@ -445,7 +469,7 @@ def many(jobs):
             g.press(stick)
             g.until(g.still)
             bad = bad or (g.day() != day and f"{stick} went to {g.day()}, not {day}") or g.check_chart(born, day)
-        bad = bad or g.check_reading(born, day)
+        bad = bad or g.check_reading(born, day) or g.check_phone(born)
         out.append((not bad, f"{born} to {today}, then {day}" + (f"; NOT: {bad}" if bad else "")))
     g.finish(fin := [])
     return out, fin, g.n, g.read, frozenset()
@@ -470,6 +494,7 @@ def pairs_of(jobs):
             g.press(stick)
             g.until(g.still)
             bad = bad or g.check_pair(w, born, friend, day)
+        bad = bad or g.check_phone(born, friend)
         out.append((not bad, f"{born} and {friend}, on {today}" + (f"; NOT: {bad}" if bad else "")))
     g.finish(fin := [])
     return out, fin, g.n, frozenset(), g.two
@@ -501,7 +526,7 @@ def ways(_):
     out.append((bad is None, "and the chart is right there" + (f"; NOT: {bad}" if bad else "")))
     g.again()
     out.append((g.day() == D(2000, 2, 29), "after the reading, the menu goes back to today"))
-    g.choose(2)
+    g.choose(3)
     g.frames(3)
     out.append((g.z("page") == 0 and g.z("room") == CHART and g.z("paper") == model.LINES, "and from today's reading, to the chart, with nothing printed again"))
     g.again()
@@ -529,7 +554,7 @@ def ways_two(_):
     g, out = Game(), []
     g.first_chart()
     g.dates(D(2000, 2, 29), D(2000, 2, 29))
-    g.choose(3)
+    g.choose(4)
     g.ask()
     out.append((g.z("who") == 0, "the menu's last line asks for another birthday"))
     while g.z("who") == 0:
@@ -538,7 +563,7 @@ def ways_two(_):
     while g.z("room") == DATES:
         g.press(fire=True)
     g.printed()
-    g.choose(0)
+    g.choose(1)
     g.ask()
     out.append((g.z("who") == 2 and g.small(0) == "YOUR FRIEND'S BIRTHDAY?" and g.middle().replace("O", "0") == "1 JAN 1980", "its first, for a friend's: " + g.middle()))
     g.set(D(2000, 3, 1))
@@ -551,7 +576,7 @@ def ways_two(_):
     g.printed()
     bad = g.check_chart(D(2000, 2, 29), D(2000, 2, 29))
     out.append((bad is None and g.z("view") == 0, "fire held there: your own chart" + (f"; NOT: {bad}" if bad else "")))
-    g.choose(0)
+    g.choose(1)
     g.ask()
     g.set(D(1999, 12, 25))
     g.press(fire=True)

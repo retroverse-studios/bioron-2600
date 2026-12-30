@@ -17,6 +17,13 @@ NEAR    = 12                    ; days from the middle to the edge, where a new 
 CH_RUN  = $80                   ; step, once the chart is there to use
 CH_TICKS = TEXT_TICKS + 16      ; half a line of words, and making it
 
+; ChInit: from the QR code. The dates' room comes in without it.
+ChInit  lda #0
+        sta paper
+        lda #$FF
+        sta step
+        rts
+
         SUBROUTINE
 ChWork  cmp #0
         beq .first
@@ -168,6 +175,11 @@ ChInput lda btnNew
 .turn   jmp Turn
 .pick   lda #ST_PAIR
         ldx pick
+        bne .n0
+        lda #ROOM_QR            ; to a phone
+        sta nextroom
+        rts
+.n0     dex
         beq .leave
         dex
         bne .not
@@ -218,14 +230,15 @@ ChInput lda btnNew
         bpl .out
         dex
         ldy view
-        beq .turn
+        beq .t
         cpx #4
-        bne .turn
+        bne .t
         ldx #0
-        beq .turn               ; always
+.t      jmp Turn
 .on1    cpx #6
-        bne .fwd
-        rts
+        beq .r6
+        jmp .fwd
+.r6     rts
 .chart  lda joy
         bne .on
         sta rep

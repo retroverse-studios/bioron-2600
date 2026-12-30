@@ -194,7 +194,7 @@ def everywhere(opts):
     g.printed()                                                         # with the count, unhurried
     bad = g.solid(50, on) or g.check_chart(D(1980, 1, 1), D(2027, 1, 1))
     out.append((not bad, f"{name}: the chart" + (f"; NOT: {bad}" if bad else "")))
-    g.choose(2)
+    g.choose(3)
     g.frames(30)
     if opts:
         out.append((not g.loud, f"{name}: not a note"))
@@ -240,22 +240,22 @@ def for_two(_):
     g.printed()
     bad = g.check_pair(0, you, them, day)
     out.append((not bad, "the chart for two, straight away" + (f"; NOT: {bad}" if bad else "")))
-    g.choose(1)
+    g.choose(2)
     g.frames(3)
     g.printed()
     bad = g.check_pair(0, you, them, D(2027, 9, 11))
     out.append((not bad, "both of them on your next birthday" + (f"; NOT: {bad}" if bad else "")))
-    g.choose(2)
+    g.choose(3)
     g.printed()
     bad = g.check_chart(you, day)
     out.append((not bad, "back to your own" + (f"; NOT: {bad}" if bad else "")))
-    g.choose(0)
+    g.choose(1)
     g.ask()
     for _ in range(70):
         g.frame(fire=True)
     g.printed()
     out.append((not g.check_chart(you, day), "fire held at another friend's birthday: your chart"))
-    g.choose(3)
+    g.choose(4)
     g.ask()
     while g.z("who") == 0:
         g.press(fire=True)
@@ -285,7 +285,7 @@ def birthdays(jobs):
         day = today
         for _ in range(2):                                              # and then the one after
             day = next_birthday(born, day)
-            g.choose(1)
+            g.choose(2)
             g.frames(3)
             g.printed()
             bad = (g.day() != day and f"it went to {g.day()}") or g.check_chart(born, day)

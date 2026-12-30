@@ -53,6 +53,15 @@ iris    ds 1                    ; the picture opens and closes from its middle, 
 irisT   ds 1                    ; where it is going
 page    ds 1                    ; the chart: 0, or which page of the reading is under it
 idle    = cur                   ; turns of `frame`, 256 each, since anything was touched. The kit's cursor, which this cartridge does not have
+; The QR code's, over the colours and buf: it keeps the day, its sums and `view`, and the chart sets up the rest again.
+qec     = zc                    ; 26: the correction bytes; before that, the message's digits
+qstep   = buf                   ; what to do next
+qi      = buf+1                 ; how far it has got
+qready  = buf+2                 ; 1: there is a code to show
+qk      = buf+3                 ; the byte of the message
+qb      = buf+4                 ; and its bits, as they go
+qmask   = buf+5                 ; the dots of a byte to turn over
+qv      = buf+6                 ; QR_VARS, 13: the bytes that change
 ; The chart borrows these for the colours of the waves and of the numbers.
 inkB    = iris
 inkF    = irisT
@@ -60,7 +69,7 @@ inkM    = dg
 inkT    = dgend
 ; And these: room 0 has nothing to draw while the chart is there.
 view    = dm                    ; 0: your three waves. 1 to 3: you and a friend on body, feelings or mind
-pick    = du                    ; the line of the menu, 0 to 3
+pick    = du                    ; the line of the menu, 0 to 4
 again   = fast                  ; 1: the day changed while its words were being drawn, so draw them once more
 rslice  = state                 ; the slice the reading's characters are in: dslice has other uses between one turn and the next
 sfx     ds 2                    ; two sounds at once: a step in SfxTab each,

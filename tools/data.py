@@ -217,7 +217,7 @@ def main(out):
             bytes_(f, [ord(c) for c in ("  " + cells(x)).ljust(12)])
         f.write("ReadLines\n")
         for name, text in (("GO", "FIRE: GO ON"), ("NEXT", "FIRE: WHAT NEXT?"),
-                           *zip(("WHAT", "FRIEND", "BDAY", "TODAY", "BIRTH"), reading.menu(False)),
+                           *zip(("PHONE", "FRIEND", "BDAY", "TODAY", "BIRTH"), reading.menu(False)),
                            *zip(("OTHER", "YOURS"), reading.menu(True)[1::2]), ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
             f.write(f"RL_{name} = * - ReadLines\n")
             bytes_(f, [ord(c) for c in line(text)])
