@@ -35,6 +35,8 @@ BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retrove
 
 `site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, runs the cartridge with `site/play.js`, and the emulator is in `site/player/`. `tools/art.py` finishes [the paintings](art/README.md), `tools/compose_print.py` makes the box and the labels, and `tools/poster.py` the poster. `make site` copies the cartridge to the page, runs those three, and makes the manual, the journal and the other documents into pages with the studio's landing-kit.
 
+[BIORON for the web](https://bioron.retroverse.studio/) tests the waves on you, with a diary of three taps a day.
+
 ## Who made this, and how
 
 BIORON is made with the help of generative AI models, under the direction of Michael Borck. [`AI-USE.md`](AI-USE.md) says which parts, and how the work is checked.
