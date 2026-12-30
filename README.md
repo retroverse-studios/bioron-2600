@@ -2,9 +2,9 @@
 
 Biorhythms for the Atari 2600. Enter a birthday and see three waves, for body, feelings and mind. They were a craze in the 1970s, with their own calculators and arcade machines, and this is the cartridge that should have been on the shelf in 1977.
 
-**[Play it in your browser](https://bioron-2600.retroverse.studio/)**, or [download the cartridge](https://bioron-2600.retroverse.studio/bioron.bin). There is [a manual](https://bioron-2600.retroverse.studio/manual.html), and [a box, labels and a poster to print](https://bioron-2600.retroverse.studio/print.html).
+**[Play it in your browser](https://bioron-2600.retroverse.studio/)**, or [download the cartridge](https://bioron-2600.retroverse.studio/bioron.bin). There is [a manual](https://bioron-2600.retroverse.studio/manual.html), [a book for beginners](https://bioron-2600.retroverse.studio/bioron-book.pdf), and [a box, labels and a poster to print](https://bioron-2600.retroverse.studio/print.html).
 
-**Status, 2026-12-30:** it can be played from start to finish, and its page plays it in a browser. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. It has [a manual](MANUAL.md), a box, labels, a poster and a trailer. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** it can be played from start to finish, and its page plays it in a browser. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A QR code takes the chart to a phone. It has [a manual](MANUAL.md), a book for beginners, a box, labels, a poster and a trailer. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
 
 The sums are exact. Biorhythms have been tested, many times, and they do not work. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
@@ -36,6 +36,10 @@ BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retrove
 `site/report.html` and `site/report/` are the report, and `tools/web_data.py` gives it the cartridge's words. The front page, `site/index.html`, runs the cartridge with `site/play.js`, and the emulator is in `site/player/`. `tools/art.py` finishes [the paintings](art/README.md), `tools/compose_print.py` makes the box and the labels, and `tools/poster.py` the poster. `make site` copies the cartridge to the page, runs those three, and makes the manual, the journal and the other documents into pages with the studio's landing-kit.
 
 [BIORON for the web](https://bioron.retroverse.studio/) tests the waves on you, with a diary of three taps a day.
+
+## The book
+
+`make book` writes `site/bioron-book.pdf`, 64 pages of A5. The words are in `book/pages.py`, and `book/draw.py` draws the charts. The waves and the machine's sayings come from `tools/` and `words/`, so the book and the cartridge cannot disagree. It stops if a page is too long, or if a sentence about the sums is no longer true. [`book/TO-CHECK.md`](book/TO-CHECK.md) lists what was left out because no good source was found, and what rests on only one.
 
 ## Who made this, and how
 
