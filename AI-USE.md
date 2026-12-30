@@ -25,7 +25,7 @@ I have followed the Atari 2600 scene for years and I am not an expert on this ma
 
 ## What AI did not make
 
-The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. Wilhelm Fliess, Hermann Swoboda and Alfred Teltscher thought of the three cycles. The lab kit under the cartridge is this studio's own, made in the same way. dasm assembles the code. On the page the cartridge runs in [6502.ts](https://github.com/6502ts/6502.ts), an emulator by Christian Speckner. Casio’s Biolator, a calculator of the 1970s, and the arcade machines of the time did these sums long before this. The brief lists where the facts came from.
+The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. The machine's words in the book are in IBM Plex Mono, by Mike Abbink and Bold Monday. Wilhelm Fliess, Hermann Swoboda and Alfred Teltscher thought of the three cycles. The lab kit under the cartridge is this studio's own, made in the same way. dasm assembles the code. On the page the cartridge runs in [6502.ts](https://github.com/6502ts/6502.ts), an emulator by Christian Speckner. Casio’s Biolator, a calculator of the 1970s, and the arcade machines of the time did these sums long before this. The brief lists where the facts came from.
 
 ## How the work is checked
 
