@@ -9,6 +9,7 @@ names.inc    the names of the words, which are 24 bytes each, and the colours
 moves.inc    slice 4: how the three waves move from line to line, and where they are on each
 pairs.inc    slice 9: the moves again, each wave's for the left of the paper and for the right, for two people on one wave
 reading*.inc the readings, 28 to a slice, and what the reading's room looks up
+opts_words.inc      the page of options, for far.inc
 chart_tables.inc    what the chart's room looks up: the numbers beside the days, and how high a wave is
 A picture is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
 """
@@ -93,6 +94,17 @@ def logo():
 def columns(grid):
     """A picture's bytes: each column of 8 dots, bottom row first."""
     return [sum(0x80 >> i for i in range(8) if row[x + i]) for x in range(0, len(grid[0]), 8) for row in reversed(grid)]
+
+
+# The page of options. A line about a setting is followed by the same line for the other way.
+OPTIONS = {
+    "words": ["OPTIONS", "PICTURE: STEADY", "PICTURE: SOLID", "SOUND: ON", "SOUND: OFF", "BACK TO THE TITLE",
+              "STEADY, WITH DARK LINES", "SOLID, BUT IT FLICKERS", "TICKS, DINGS AND PAPER", "NOT A SOUND", "KEPT UNTIL POWER IS OFF",
+              "UP, DOWN: CHOOSE", "FIRE: CHANGE IT", "FIRE: GO BACK"],
+    "page": ["OPTIONS", "PICTURE: STEADY", "SOUND: ON", "BACK TO THE TITLE", "OPTIONS", "UP, DOWN: CHOOSE", "OPTIONS"],     # lines 4 and 6 are the next two
+    "why": ["STEADY, WITH DARK LINES", "TICKS, DINGS AND PAPER", "KEPT UNTIL POWER IS OFF"],
+    "fire": ["FIRE: CHANGE IT", "FIRE: CHANGE IT", "FIRE: GO BACK"],
+}
 
 
 def line(text):
@@ -205,10 +217,21 @@ def main(out):
             bytes_(f, [ord(c) for c in ("  " + cells(x)).ljust(12)])
         f.write("ReadLines\n")
         for name, text in (("GO", "FIRE: GO ON"), ("NEXT", "FIRE: WHAT NEXT?"),
-                           *zip(("WHAT", "FRIEND", "TODAY", "BIRTH", "PICK"), reading.menu(False)),
-                           *zip(("OTHER", "YOURS"), reading.menu(True)[1:]), ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
+                           *zip(("WHAT", "FRIEND", "BDAY", "TODAY", "BIRTH"), reading.menu(False)),
+                           *zip(("OTHER", "YOURS"), reading.menu(True)[1::2]), ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
             f.write(f"RL_{name} = * - ReadLines\n")
             bytes_(f, [ord(c) for c in line(text)])
+    with new("opts_words.inc") as f:             # the page of options, for far.inc
+        words = list(dict.fromkeys(t for v in OPTIONS.values() for t in v))
+        at = lambda k: [words.index(v) for v in OPTIONS[k]]
+        for name, vals in (("OpSays", at("page")), ("OpWhy", at("why")), ("OpFire", at("fire"))):
+            f.write(name + "\n")
+            bytes_(f, vals)
+        for c, name in (("<", "OpLo"), (">", "OpHi")):
+            f.write(name + "".join(f"\n        .byte {c}(OpWords+{24 * n})" for n in range(len(words))) + "\n")
+        f.write("OpWords\n")
+        for t in words:
+            bytes_(f, [ord(c) for c in line(t)])
     with new("chart_tables.inc") as f:
         f.write("LabTab\n")
         bytes_(f, [0] * 4 + [model.label(d, r, SMALL) for d in range(1, 32) for r in range(4)])

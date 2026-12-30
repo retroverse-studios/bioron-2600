@@ -1,7 +1,7 @@
 ; title.inc: the title screen, the kit's room 0. The machine itself: it has tape reels for
 ; eyes, its wave for a mouth, and the paper for a tongue. SABLON's, with another picture.
 ;
-; Down is how it works. Fire turns a coin on its edge and drops it in, a rainbow goes
+; Down is how it works, and up the options. Left and right choose one person or two. Fire turns a coin on its edge and drops it in, a rainbow goes
 ; through the machine, the paper comes out, and the light goes. There are 15 whole
 ; pictures, each with a copy of the kernel in front of it, two to a slice: so the
 ; kernel can change slices as it runs. tools/title.py draws them. A picture
@@ -18,10 +18,12 @@ tturn   = mon                   ; the reels
 tleft   = yr                    ; frames this picture has left
 tslice  = eday                  ; the slice of the picture,
 thalf   = rep                   ; and which half of it: 0, or $80
+tbase   = w                     ; the slice of the picture whose kernel does not flicker
 tdraw   = hold                  ; halves of the lines of words still to draw
 
-        MAC TITLE_KERNEL        ; {1} is the picture's address
+        MAC TITLE_KERNEL        ; {1} is the picture's address. {2}: 1 for the frames with each row's two lines the other way round
         SUBROUTINE
+        IF {2} == 0
         ldy #62
         ldx .zone+62
 .row    sta WSYNC               ; ---- the even strips. ARCANON's loop, but from the cartridge and not from RAM
@@ -71,6 +73,57 @@ tdraw   = hold                  ; halves of the lines of words still to draw
         dey                     ; 70
         sta HMOVE               ; 73: late, so 0 is 8 dots left
         bpl .row+2              ; 76, the next line's 0
+        ELSE
+        ldy #62
+        lda #$80
+        sta HMP0
+        sta HMP1
+.row    sta WSYNC               ; ---- 8 dots to the right, the odd strips. NuKernel's other loop
+        sta HMOVE               ; 3
+        lda {1}+$40,y           ; 7
+        sta GRP0                ; 10
+        lda {1}+$C0,y           ; 14
+        sta GRP1                ; 17
+        ldx .zone,y             ; 21
+        lda zc,x                ; 25
+        sta COLUP0              ; 28
+        sta.w COLUP1            ; 32
+        ldx {1}+$240,y          ; 36
+        lda {1}+$140,y          ; 40
+        sta GRP0                ; 43
+        lda {1}+$1C0,y          ; 47
+        sta GRP1                ; 50
+        stx GRP0                ; 53
+        lda {1}+$2C0,y          ; 57
+        sta GRP1                ; 60
+        lda #0                  ; 62
+        sta HMP0                ; 65
+        sta HMP1                ; 68
+        nop                     ; 70
+        sta HMOVE               ; 73: late, so 0 is 8 dots left
+        jsr Return              ; 9 of the next line: ---- the even strips
+        nop                     ; 11
+        nop                     ; 13
+        nop                     ; 15
+        lda {1},y               ; 19
+        sta GRP0                ; 22
+        lda {1}+$80,y           ; 26
+        sta GRP1                ; 29
+        ldx {1}+$200,y          ; 33
+        lda {1}+$100,y          ; 37
+        sta GRP0                ; 40
+        lda {1}+$180,y          ; 44
+        sta GRP1                ; 47
+        stx GRP0                ; 50
+        lda {1}+$280,y          ; 54
+        sta GRP1                ; 57
+        lda #$80                ; 59
+        sta HMP0                ; 62
+        sta HMP1                ; 65
+        dey                     ; 67
+        bpl .row                ; 70
+        sta WSYNC
+        ENDIF
         iny                     ; two blank lines, and then the words
         sty GRP0
         sty GRP1
@@ -94,12 +147,12 @@ tdraw   = hold                  ; halves of the lines of words still to draw
         bpl .here
         jmp $F400
 .here
-        TITLE_KERNEL $F100
+        TITLE_KERNEL $F100, {1}
         ALIGN 256
         ENDM
 
 TiKernel
-        TITLE_PIC
+        TITLE_PIC 0
         include "title_pic0.inc"
 
         SUBROUTINE
@@ -120,6 +173,7 @@ TiInit  ldx #0
         bpl .z
         lda #SL_MENU
         sta tslice
+        sta tbase
         lda #TI_SPIN
         sta tleft
         ldy #8                  ; whoever comes next: 1 January 1980, 1 January 2027, and 1980 again for a friend
@@ -140,19 +194,32 @@ First   .byte 1, 1, 80, 1, 1, 127, 1, 1, 80
         SUBROUTINE
 TiWork  cmp #0
         bne .draw
-        jsr Idle
-        jsr Sound
+        jsr Tick
         jsr TiInput
         jsr TiLive
         jsr TiColours
+        lda frame               ; the options: every other frame has the other kernel, in other slices
+        lsr                     ; carry: this one, if any
+        lda tbase
+        bit opts
+        bpl .same
+        bcc .same
+        adc #SL_MENU_F-SL_MENU-1
+.same   sta tslice
 .draw   lda tdraw               ; the next half of a line of words, if there is time
         beq .out
         TIME_LEFT TEXT_TICKS+6
         bcc .out
         dec tdraw
         ldx tdraw
+        lda opts                ; the second pair says who the chart is for
+        lsr
         ldy tsay
-        lda TiUpper,y
+        bcc .one
+        cpy #1
+        bne .one
+        ldy #TI_SAYS
+.one    lda TiUpper,y
         cpx #2
         bcs .first
         lda TiLower,y
@@ -185,13 +252,25 @@ TiInput lda tmode
         and #$02                ; SELECT: the date, without the coin
         bne .in
         lda joyNew
-        and #$20                ; down: how it works
         beq .r
+        and #$30
+        beq .who
+        and #$20                ; down: how it works. Up: the options
+        beq .up
         lda #ROOM_HOW
+        bne .to                 ; always
+.up     lda #ROOM_OPTS
         bne .to                 ; always
 .in     lda #ROOM_DATES
 .to     sta nextroom
 .r      rts
+.who    lda opts                ; left or right: one person, or two?
+        eor #1
+        sta opts
+        lda #SFX_MOVE
+        jsr Play0
+        ldx #1
+        jmp TiSay
 .fire   inc tmode
         ldx #0
         jmp TiAfter
@@ -264,7 +343,7 @@ TiPic   cmp #1                  ; two to a slice, but the first has this for com
         txa
         clc
         adc #SL_MENU
-        sta tslice
+        sta tbase
         rts
 ; The coin turns, drops and rings, and the paper is printed.
 TiNoise .byte SFX_MOVE, 0, SFX_MOVE, SFX_LAND, SFX_DING, SFX_PRINT, SFX_PRINT, SFX_PRINT

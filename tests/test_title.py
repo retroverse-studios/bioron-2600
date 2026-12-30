@@ -71,7 +71,7 @@ def lit():
         if not g.z("tdraw"):
             said.add((g.small(68), g.small(74)))
             assert (g.z("zc", 23), g.z("zc", 24)) == (TELLS, DOES)
-    out.append((said == set(title.SAY), f"{len(said)} pairs of words, white over yellow"))
+    out.append((said == set(title.SAY) and len(said) == 4, f"{len(said)} pairs of words, white over yellow"))
     for name, keys in (("fire", {"fire": True}), ("SELECT", {"select": True})):
         g.press(reset=True)
         g.frames(3)

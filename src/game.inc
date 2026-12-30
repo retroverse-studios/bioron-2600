@@ -28,9 +28,6 @@ BIG_TICKS = 21                  ; a column of the large picture
 
         SUBROUTINE
 AskBorn lda #0
-        beq Ask
-AskToday
-        lda #1
 ; Ask: for the date A, starting from the last one given.
 Ask     sta who
         jsr GetDate
@@ -115,8 +112,7 @@ Split   ldx #0
         SUBROUTINE
 BiWork  cmp #0
         bne Units
-        jsr Idle
-        jsr Sound
+        jsr Tick
         jsr Input
         lda room                ; gone to the chart, which has other uses for what Units looks at
         lsr
@@ -124,7 +120,13 @@ BiWork  cmp #0
         lda fast                ; from the chart, by way of the sums: nothing to see
         cmp #2
         beq .out
-        jsr Colours
+        lda who                 ; the sums for two take most of a frame each: the colours wait
+        cmp #3
+        bne .colour
+        lda step
+        cmp #5
+        bcc Units
+.colour jsr Colours
 ; Units: pieces of drawing, while there is time for one.
 Units   lda dl
         beq .mid
@@ -170,14 +172,6 @@ Input   lda btnNew
         lda #2
         sta fast
         rts
-; Fire held, and no friend after all: today's sums again, and the chart.
-.chart  inc who
-        sta step                ; 2
-        lsr
-        sta fast
-        lda #0
-        sta irisT
-        rts
 .born   jmp AskBorn
 .friend lda #2
         jmp Ask
@@ -194,8 +188,18 @@ Input   lda btnNew
         ora who
         beq .run                ; it is the birthday already
         cmp #2
-        beq .chart
         bcc .born
+        bne .run
+        bit step                ; a friend's: from the menu?
+        bpl .born
+; Fire held, and no friend after all: today's sums again, and the chart.
+.chart  inc who
+        sta step                ; 2
+        lsr
+        sta fast
+        lda #0
+        sta irisT
+        rts
 .run    lda state
         beq DateInput
         bit btnNew
@@ -211,7 +215,7 @@ DateInput
         lda who
         cmp #3
         bne .date
-        jmp PairSums
+        jmp Two
 .date   bit btnNew
         bpl .nofire
         ldx field
@@ -220,17 +224,33 @@ DateInput
         lda who
         jsr PutDate
         lda who
-        beq .today
+        beq .first
         lsr
-        beq .sums
-        inc who                 ; a friend's
+        beq .now
+        lda step                ; a friend's: from the menu, or has today to come yet?
+        bpl .today
+        lda #2
+        bne .pair               ; always
+.first  sta step                ; yours. The title says whether a friend's comes next
+        lda opts
+        lsr
+        lda #2
+        bcs .ask
+.today  lda #1
+.ask    jsr Ask
+        lda #SFX_GO
+        jmp Play0
+.now    lda opts                ; today
+        lsr
+        bcs .two
+        jmp StartSums
+.two    lda #1
+.pair   sta w                   ; which date to ask for again, if somebody is not born yet
+        lda #3
+        sta who
         lda #0
         sta step
         rts
-.sums   jmp StartSums
-.today  jsr AskToday
-        lda #SFX_GO
-        jmp Play0
 .on     inc field
         bne .moved              ; always
 .nofire lda joyNew
@@ -296,200 +316,30 @@ DateInput
         jsr Play0
         jmp NewDate
 
-; PairSums: a step a frame. The friend's three remainders, less yours, are how far ahead they are, today and always.
-        SUBROUTINE
-PairSums
-        ldx step
-        bmi .early
-        inc step
-        dex
-        beq .over
-        dex
-        beq .you
-        dex
-        beq .gap
-        dex
-        bpl .shut
-        lda #2                  ; step 0
-        jsr Days
-        bcs .born
-        lda #$FF                ; not born yet: say so in the next frame, for this one has no time left
-        sta step
-        rts
-.early  lda #2
-        sta who
-        jsr GetDate             ; Days left today's
-        lda #W_EARLY2
-        jsr Early
-        jmp NewDate
-.born   lda #0                  ; the picture shuts
-        sta irisT
-        rts
-.over   jsr Over                ; step 1
-        ldy #K_GAP+2
-.k      lda.wy rem-K_GAP,y
-        jsr Keep
+; For Two: far.inc has the sums.
+Two     ldx #FX_PAIR
+        jsr FarX
         dey
-        cpy #K_GAP-1
-        bne .k
-        rts
-.you    lda #0                  ; step 2
-        jmp Days
-.gap    jsr Over                ; step 3
-        ldy #K_GAP+2
-.g      jsr Kept
-        sec
-        sbc.wy rem-K_GAP,y
-        bcs .put
-        adc Period-K_GAP,y
-.put    jsr Keep
-        dey
-        cpy #K_GAP-1
-        bne .g
-.out    rts
-.shut   lda iris                ; and then
-        bne .out
-        sta pick
-        lda fast                ; 1: fire was held, and there is no friend
-        eor #1
-        sta view
+        bmi .r
+        bne .sorry
         jmp ToChart
+.sorry  ldx #W_EARLY2
+        dec step                ; whose was it?
+        beq .they
+        ldx #W_EARLY
+.they   stx page
+        lda #$80                ; a friend's from the menu is that again
+        sta step
+        lda w
+        jsr Ask
+        lda page
+        jmp Early
+.r      rts
 
 DateMin .byte 1, 1, 0
 DateMax .byte 31, 12, 199
 
 ; ---------------------------------------------------------------- the sums
-; Since: days from 1 January 1900 to eday, mon and yr, in bi, bj and bk.
-        SUBROUTINE
-Since   lda #0
-        sta bi
-        sta bj
-        sta bk
-        ldx #8                  ; 365 a year: 109 times the year, and 256 times
-.m      asl bi
-        rol bj
-        lda Bits-1,x
-        and #109
-        beq .no
-        lda bi
-        clc
-        adc yr
-        sta bi
-        bcc .no
-        inc bj
-.no     dex
-        bne .m
-        lda bj
-        clc
-        adc yr
-        sta bj
-        rol bk
-        ldx yr                  ; a day for each leap year before it. 1900 was not one
-        beq .y
-        dex
-        txa
-        lsr
-        lsr
-        jsr .add
-.y      ldx mon
-        lda CumLo-1,x
-        jsr .add
-        lda CumHi-1,x
-        clc
-        adc bj
-        sta bj
-        bcc .l
-        inc bk
-.l      cpx #3                  ; and one if this year's has gone by
-        bcc .d
-        lda yr
-        beq .d
-        and #3
-        bne .d
-        lda #1
-        jsr .add
-.d      ldx eday
-        dex
-        txa
-.add    clc
-        adc bi
-        sta bi
-        bcc .out
-        inc bj
-        bne .out
-        inc bk
-.out    rts
-
-Bits    .byte $01, $02, $04, $08, $10, $20, $40, $80
-CumLo   .byte 0, 31, 59, 90, 120, 151, 181, 212, 243, <273, <304, <334
-CumHi   .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, >273, >304, >334
-
-; Days: n and dow, from today and birthday A, 0 or 2. Carry clear: today is before it. day, mon and yr are left at today's.
-        SUBROUTINE
-Days    pha
-        lda #1
-        jsr GetDate
-        jsr Since
-        ldx #2
-.t      lda bi,x
-        sta n,x
-        dex
-        bpl .t
-        lda #7                  ; 1 January 1900 was a Monday
-        jsr Share
-        sta dow
-        pla
-        jsr GetDate
-        jsr Since
-        lda n
-        sec
-        sbc bi
-        sta n
-        lda n+1
-        sbc bj
-        sta n+1
-        lda n+2
-        sbc bk
-        sta n+2
-        php
-        lda #1
-        jsr GetDate
-        plp
-        rts
-
-; Share: what is left of n when it is shared out by A. In A.
-        SUBROUTINE
-Share   sta bk
-        lda n
-        sta sptr
-        lda n+1
-        sta sptr+1
-        lda n+2
-        sta low
-        lda #0
-        ldx #24
-.b      asl sptr
-        rol sptr+1
-        rol low
-        rol
-        cmp bk
-        bcc .n
-        sbc bk
-.n      dex
-        bne .b
-        rts
-
-; Over: the three sums.
-        SUBROUTINE
-Over    ldy #2
-.w      lda Period,y
-        jsr Share
-        sta.wy rem,y
-        dey
-        bpl .w
-        rts
-Period  .byte 23, 28, 33
-
 ; The sums take a step each, so that no frame has too much to do.
 StartSums
         SUBROUTINE
@@ -501,8 +351,8 @@ StartSums
         sta field
         sta w
         rts
-SDays   lda #0
-        jsr Days
+SDays   ldx #FX_DAYS
+        jsr FarX
         bcs .out
         lda #ST_DATE            ; not born yet: say so, and ask again
         sta state
@@ -518,7 +368,8 @@ Early   sta head
         lda #SFX_STOP
         jmp Play0
 .out    rts
-SOver   jsr Over
+SOver   ldx #FX_OVER
+        jsr FarX
         lda fast
         cmp #2
         bne .out
@@ -647,7 +498,10 @@ Steps
         lda #4
         sta AUDC0
         lda #6
-        sta AUDV0
+        bit opts
+        bvc .loud
+        lda #0
+.loud   sta AUDV0
         lda #SFX_HUSH
         sta sfx
         lda #2
@@ -853,6 +707,7 @@ LineUnit
         jmp DrawStr
 
 LineRow .byte 0, 56, 62, 68, 74
+Bits    .byte $01, $02, $04, $08, $10, $20, $40, $80
 
 ; MidUnit: the next column of the middle line.
         SUBROUTINE

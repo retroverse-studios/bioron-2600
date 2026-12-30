@@ -21,22 +21,35 @@ CH_TICKS = TEXT_TICKS + 16      ; half a line of words, and making it
 ChWork  cmp #0
         beq .first
         jmp ChUnits
-.first  jsr Idle
-        jsr Sound
+.first  jsr Tick
         bit step
-        bvs .new                ; $FF: just arrived
-        bpl .set
+        bvs .to
+        bmi .here
+        jmp .set
+.to     jmp .new
+.here
         jsr ChInput
         lda room                ; gone again?
         cmp #ROOM_CHART
-        bne .out
+        bne .gone
         jsr ChMove
         lda again
         beq .place
         jsr Redraw
 .place  jsr ChPlace
         jmp ChUnits
-.new    lda #0
+.gone   rts
+; $FF: just arrived. $FE: first on to the next birthday.
+.new    lda step
+        lsr
+        bcs .fresh
+        ldx #FX_BDAY
+        jsr FarX
+        bcc .out
+        lda #$FF
+        sta step
+        rts
+.fresh  lda #0
         sta step
         sta paper               ; before anything is drawn: ph and lp lie over the colours
         ldx #24
@@ -94,7 +107,8 @@ ChWork  cmp #0
         bcs .start
         lda #6
         sta bi
-.b      jsr DayBack
+.b      ldx #FX_BACK
+        jsr FarX
         dec bi
         bne .b
 .out    rts
@@ -128,7 +142,6 @@ ChWork  cmp #0
         rts
 
 ChInk   .byte C_BODY, C_FEEL, C_MIND
-Whole   .byte 23, 28, 33
 
 ; ---------------------------------------------------------------- the controls
         SUBROUTINE
@@ -157,6 +170,11 @@ ChInput lda btnNew
         ldx pick
         beq .leave
         dex
+        bne .not
+        lda #$FE                ; your next birthday
+        sta step
+        rts
+.not    dex
         bne .born
         lda view
         bne .today
@@ -358,7 +376,8 @@ ChMove  ldx #1
         rts
 .day    bmi .back
         dec goal
-        jsr DayOn
+        ldx #FX_ON
+        jsr FarX
         bcc .ok
 .end    jmp .stop
 .ok
@@ -372,7 +391,8 @@ ChMove  ldx #1
         ora n+1
         ora n+2
         beq .end
-        jsr DayBack
+        ldx #FX_BACK
+        jsr FarX
         lda #256-4
         sta left
         ldx #26                 ; and at the top
@@ -450,89 +470,6 @@ Redraw  lda dl
         dex
         stx rbit
 .r2     rts
-
-; DayOn: a day later. Carry set: there are no more days.
-        SUBROUTINE
-DayOn   lda yr
-        cmp #199
-        bne .ok
-        lda mon
-        cmp #12
-        bne .ok
-        lda eday
-        cmp #31
-        bcs .none
-.ok     inc n
-        bne .w
-        inc n+1
-        bne .w
-        inc n+2
-.w      ldx dow
-        inx
-        cpx #7
-        bne .d
-        ldx #0
-.d      stx dow
-        ldx #2
-.r      ldy rem,x
-        iny
-        tya
-        cmp Whole,x
-        bne .s
-        lda #0
-.s      sta rem,x
-        dex
-        bpl .r
-        jsr LastDay
-        cmp eday
-        beq .month
-        inc eday
-        clc
-        rts
-.month  lda #1
-        sta eday
-        inc mon
-        lda mon
-        cmp #13
-        bne .y
-        lda #1
-        sta mon
-        inc yr
-.y      clc
-.none   rts
-
-; DayBack: a day earlier.
-        SUBROUTINE
-DayBack lda n
-        bne .n
-        lda n+1
-        bne .n1
-        dec n+2
-.n1     dec n+1
-.n      dec n
-        dec dow
-        bpl .d
-        lda #6
-        sta dow
-.d      ldx #2
-.r      dec rem,x
-        bpl .s
-        lda Whole,x
-        sec
-        sbc #1
-        sta rem,x
-.s      dex
-        bpl .r
-        dec eday
-        bne .out
-        dec mon
-        bne .m
-        lda #12
-        sta mon
-        dec yr
-.m      jsr LastDay
-        sta eday
-.out    rts
 
 ; Number: beside the day A days from the middle one, its number, or part of one. Its first line is X lines on from lp, round the ring.
         SUBROUTINE

@@ -80,7 +80,9 @@ HUE += [0x38, 0x36, 0x0E]                       # and the paper
 
 SCENE = 6                                       # the first zone under the name: once the coin is in, a rainbow runs through these
 # The two lines of words: white tells, over yellow for what the stick and fire do.
-SAY = [("YOUR UPS AND DOWNS", "FIRE: DROP A COIN"), ("NEVER WRONG, IT SAYS.", "DOWN: HOW IT WORKS"), ("NOBODY ELSE SAYS SO.", "FIRE: DROP A COIN")]
+SAY = [("YOUR UPS AND DOWNS", "FIRE: DROP A COIN"), ("JUST YOU", "RIGHT: YOU AND A FRIEND"),
+       ("NEVER WRONG, IT SAYS.", "DOWN: HOW IT WORKS"), ("NOBODY ELSE SAYS SO.", "UP: OPTIONS")]
+TWO = ("YOU AND A FRIEND", "LEFT: JUST YOU")    # in place of the second pair, when the chart is for two
 AFTER = [(8, 9), (9, 6), (10, 6), (11, 7), (0, 10), (12, 8), (13, 8), (14, 16)]     # after fire: a picture, and frames of it
 SPIN = 6                                        # frames of each picture before that
 
@@ -99,8 +101,9 @@ def main(out):
     from data import line
     from ink import DOES, TELLS, does
     assert len(ZONE) == H and len(HUE) == max(ZONE) + 1 <= 23
-    lines = sorted({t for two in SAY for t in two})
-    assert all(does(b) and not does(a) for a, b in SAY)
+    pairs = SAY + [TWO]
+    lines = sorted({t for two in pairs for t in two})
+    assert all(does(b) and not does(a) for a, b in pairs) and len(lines) <= 10
     head = "; Made by tools/title.py. Do not edit.\n"
 
     def table(name, vals):
@@ -109,17 +112,19 @@ def main(out):
         g = picture(n)
         with open(os.path.join(out, f"title_pic{n}.inc"), "w") as f:
             f.write(head + "".join(table("", [sum(v << (7 - i) for i, v in enumerate(r[k:k + 8])) for r in reversed(g)] + [0]) for k in range(0, W, 8)))
-    with open(os.path.join(out, "title_pics.inc"), "w") as f:
-        f.write(head + "; Pictures 1 to 14, two to a slice, each with its copy of the kernel\n")
-        for n in range(1, len(PICTURES), 2):
-            f.write(f"        org [SL_MENU+{n // 2 + 1}] * $800\n        rorg $F000\n        TITLE_PIC\n        include \"title_pic{n}.inc\"\n"
-                    f"        TITLE_KERNEL $F500\n        ALIGN 256\n        include \"title_pic{n + 1}.inc\"\n")
+    for base, k, name in (("SL_MENU", 0, "title_pics"), ("SL_MENU_F", 1, "title_pics_f")):
+        with open(os.path.join(out, name + ".inc"), "w") as f:
+            f.write(head + ("; All 15 pictures again, with the kernel that flickers\n" if k else "; Pictures 1 to 14, two to a slice, each with its copy of the kernel\n"))
+            for n in range(1 - 2 * k, len(PICTURES), 2):
+                f.write(f"        org [{base}+{(n + 1) // 2}] * $800\n        rorg $F000\n        TITLE_PIC {k}\n        include \"title_pic{max(n, 0)}.inc\"\n")
+                if n > 0:
+                    f.write(f"        TITLE_KERNEL $F500, {k}\n        ALIGN 256\n        include \"title_pic{n + 1}.inc\"\n")
     with open(os.path.join(out, "title_zone.inc"), "w") as f:
         f.write(head + table("", ZONE[::-1]))
     with open(os.path.join(out, "title_say.inc"), "w") as f:
         f.write(head + f"TI_ZONES = {len(HUE)}\nTI_SCENE = {SCENE}\nTI_SAYS = {len(SAY)}\nTI_LINES = {len(lines)}\nTI_TURN = {TURN}\nTI_SPIN = {SPIN}\nTI_AFTERS = {len(AFTER)}\n"
                 f"TI_TELLS = ${TELLS:02X}\nTI_DOES = ${DOES:02X}\n" + table("TiHue", HUE) + table("TiShow", [a for a, _ in AFTER]) + table("TiLong", [b for _, b in AFTER])
-                + table("TiUpper", [lines.index(a) * 24 for a, _ in SAY]) + table("TiLower", [lines.index(b) * 24 for _, b in SAY])
+                + table("TiUpper", [lines.index(a) * 24 for a, _ in pairs]) + table("TiLower", [lines.index(b) * 24 for _, b in pairs])
                 + "TiWords\n" + "".join(table("", [ord(c) for c in line(t)]) for t in lines))
 
 

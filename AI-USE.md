@@ -14,7 +14,7 @@ BIORON is made with the help of generative AI models. This page says what they d
 
 ## What I did
 
-I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. When SABLON was finished I said to start this one. I looked at the first chart and kept it running down the screen. I agreed to the plan for the readings before they were written, and to putting two people on one chart.
+I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. When SABLON was finished I said to start this one. I looked at the first chart and kept it running down the screen. I agreed to the plan for the readings before they were written, and to putting two people on one chart. I played it and found the date pages cut to a third. I asked for the options, for a way straight to a chart for two, and for the jump to a birthday, and I asked not to have Christmas or any other day that not everybody keeps.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 
@@ -26,7 +26,7 @@ The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan 
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- A program plays the cartridge with the joystick, in an emulator of the console's processor that counts every cycle. It enters dates, reads the count and the sums off the screen, and works out where each wave is on every line of the chart. It compares them all with the same sums done in Python, for pairs of dates from 1900 to 2099, chosen so that every reading comes up, and it reads every page. It does the same for pairs of people, on all three waves. It also presses buttons at random, and checks that every frame has the right number of lines.
+- A program plays the cartridge with the joystick, in an emulator of the console's processor that counts every cycle. It enters dates, reads the count and the sums off the screen, and works out where each wave is on every line of the chart. It compares them all with the same sums done in Python, for pairs of dates from 1900 to 2099, chosen so that every reading comes up, and it reads every page. It does the same for pairs of people, on all three waves. It changes each option and checks that every screen follows it, down to every dot, and that sound off means no sound. It also presses buttons at random, and checks that every frame has the right number of lines.
 - The page was opened by a program at four screen sizes. It lifted the sheet and looked for errors.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/bioron-2600/issues) or send a pull request.

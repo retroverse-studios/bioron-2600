@@ -4,7 +4,7 @@ Biorhythms for the Atari 2600. Enter a birthday and see three waves, for body, f
 
 **[Its page](https://bioron-2600.retroverse.studio/)**, where the machine is still under a dust sheet.
 
-**Status, 2026-12-30:** a first cartridge that can be played. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A code for a phone and a manual are to come. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** a first cartridge that can be played. It has a title screen and a page about how it works. It asks for a birthday and today's date, counts the days, prints the chart, reads any day on it, and puts you and a friend on one chart. A page of options has the picture and the sound. A code for a phone and a manual are to come. It began with a [brief](BRIEF.md), and the [journal](JOURNAL.md) tells how it goes.
 
 The sums are exact. Biorhythms have been tested, many times, and they do not work. It is for fun: there is no scientific evidence that it tells anybody anything, and nothing here predicts anything.
 
@@ -15,9 +15,11 @@ Build it, then open `build/bioron.bin` in [Stella](https://stella-emu.github.io/
     make
     stella -bs 3E build/bioron.bin
 
-The arrow keys are the stick and the space bar is fire. Up and down change a date, left and right move along it, and fire goes on. On the title, fire drops a coin and down is how it works. RESET goes back to the title. The chart runs down the screen like a paper printout, with today in the middle. A wave to the right is up and one to the left is down. Up and down move by a day, left and right by a month, and fire reads the day in the middle: a page for each wave, one for the three together, and one with two sums that are sure. After the last page comes a menu.
+The arrow keys are the stick and the space bar is fire. Up and down change a date, left and right move along it, and fire goes on. On the title, fire drops a coin, down is how it works, and up is the options. Left and right choose a chart for one or for two. RESET goes back to the title. The chart runs down the screen like a paper printout, with today in the middle. A wave to the right is up and one to the left is down. Up and down move by a day, left and right by a month, and fire reads the day in the middle: a page for each wave, one for the three together, and one with two sums that are sure. After the last page comes a menu, which can also take the chart on to your next birthday.
 
-The menu can put a friend on the chart. It asks for their birthday, and then shows one wave at a time: yours in the wave's colour, theirs in white. Left and right change the wave, up and down move by a day, and fire reads the gap between you, which never changes. Hold fire to start again.
+The options are the picture and the sound, and they stay as they are set until the power goes off. The picture is steady with a dark line between its lines, or solid with a flicker, and which is better depends on the screen.
+
+The title or the menu can put a friend on the chart. It asks for their birthday, and then shows one wave at a time: yours in the wave's colour, theirs in white. Left and right change the wave, up and down move by a day, and fire reads the gap between you, which never changes. Hold fire to start again.
 
 ## How it is built
 

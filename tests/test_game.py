@@ -182,20 +182,20 @@ class Game(Lab):
         got = [self.small(r) for r in (50, 56, 62, 68, 74)]
         inks = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
         want = reading.menu(self.z("view") != 0)
-        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x08 for i in range(3)] + [0x1C]
+        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x08 for i in range(4)]
         return None if ok else f"the menu is {got} in {inks}, not {want}"
 
     def choose(self, i):
         bad = self.menu()
         assert not bad, bad
         while self.z("pick") != i:
-            self.press("D" if (i - self.z("pick")) % 3 == 1 else "U")
+            self.press("D" if (i - self.z("pick")) % 4 in (1, 2) else "U")
         assert not self.menu(), self.menu()
         self.press(fire=True)
 
     def again(self):
         """Through the reading and the menu, to today's chart."""
-        self.choose(1)
+        self.choose(2)
         self.printed()
 
     def today(self):
@@ -501,7 +501,7 @@ def ways(_):
     out.append((bad is None, "and the chart is right there" + (f"; NOT: {bad}" if bad else "")))
     g.again()
     out.append((g.day() == D(2000, 2, 29), "after the reading, the menu goes back to today"))
-    g.choose(1)
+    g.choose(2)
     g.frames(3)
     out.append((g.z("page") == 0 and g.z("room") == CHART and g.z("paper") == model.LINES, "and from today's reading, to the chart, with nothing printed again"))
     g.again()
@@ -529,9 +529,9 @@ def ways_two(_):
     g, out = Game(), []
     g.first_chart()
     g.dates(D(2000, 2, 29), D(2000, 2, 29))
-    g.choose(2)
+    g.choose(3)
     g.ask()
-    out.append((g.z("who") == 0, "the menu's third line asks for another birthday"))
+    out.append((g.z("who") == 0, "the menu's last line asks for another birthday"))
     while g.z("who") == 0:
         g.press(fire=True)
     g.ask()
@@ -599,6 +599,8 @@ def ways_two(_):
 
 def mash(seed):
     g, q = Game(), random.Random(seed)
+    if seed > 1:                                # and two of the four with a flickering picture and no sound
+        g.m.ram[g.sym["opts"] & 0x7F] = 0xC0
     if seed % 2:                                # half of them from the chart for two
         g.first_chart()
         g.friend(D(1990, 5, 5))

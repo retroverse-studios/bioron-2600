@@ -37,3 +37,12 @@ Down is the page about how it works, the same as on every Fortune Machine. It sa
 - The test found one frame a line too long, when a friend's birthday is after today. The sums and the new date are now done in two frames.
 
 **A third of a page, the same day.** Michael played it and found that a friend's birthday, or another birthday, showed the day but no month or year. The title screen had changed the numbers of the program's rooms, and one check in the chart still had the old one. So the chart set the screen up for itself once more on its way out, and everything after it was a third as wide. The test had read the words from the console's memory, where they were whole. It now also checks, after every frame, that the display is set to show all of them.
+
+**Options, two at once, and a birthday, 2026-12-30.** Michael had four questions after playing. Some of the screens looked solid and some striped: could a player choose? Was there any sound, and could it be turned off? Could two people go straight to a chart for two? And could the chart jump to a birthday? Moving on by a day or a month would do for any other special day, he said, because something like Christmas might not be part of a player's culture. So a birthday is the only day the machine knows.
+
+- Up on the title is a page of options, for the picture and the sound. They stay as they are set until the power goes off.
+- The picture is made of rows two lines tall. Steady, half of each row is on its top line and half on the bottom one, so there is a dark line everywhere. Solid, the two halves change places on every other frame. Every dot is then two lines tall, and it flickers. The chart itself was solid already.
+- Left and right on the title choose one person or two. For two, it asks for both birthdays and then for today, and the first chart is for both.
+- The menu has a new line, YOUR NEXT BIRTHDAY. Somebody born on 29 February has it on the 28th in the other years. That is a choice, and some people keep 1 March.
+
+The solid title needs all 15 of its pictures twice, each with a different loop to draw them, so only three 2K slices of the 64K are empty now. The sums, the sounds and the days going by moved to a slice of their own, because the program's first slice was full. The tests found three faults in the first version: the chart looked for a birthday before it had printed anything, some frames were too long, and the stack came too close to the variables.

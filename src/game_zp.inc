@@ -6,6 +6,7 @@ rows    = pSH+1                 ; how many rows a column copy has, less 1
 bi      = pDL                   ; scratch
 bj      = pDL+1
 bk      = pDH
+opts    = mb                    ; the options, until the power goes off. Bit 7: flicker, not scanlines. 6: no sound. 0: two people, chosen on the title
 low     = pDH+1                 ; the kernel's index of a column copy's bottom row
 
 ; The colour of every row of the screen, by zone. The kernel reads it.
@@ -59,7 +60,7 @@ inkM    = dg
 inkT    = dgend
 ; And these: room 0 has nothing to draw while the chart is there.
 view    = dm                    ; 0: your three waves. 1 to 3: you and a friend on body, feelings or mind
-pick    = du                    ; the line of the menu, 0 to 2
+pick    = du                    ; the line of the menu, 0 to 3
 again   = fast                  ; 1: the day changed while its words were being drawn, so draw them once more
 rslice  = state                 ; the slice the reading's characters are in: dslice has other uses between one turn and the next
 sfx     ds 2                    ; two sounds at once: a step in SfxTab each,

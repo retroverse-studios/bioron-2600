@@ -9,7 +9,7 @@
 ;   Peek      one byte of a data slice
 ;   Keep, Kept  one byte of the bank that keeps the dates
 ;   MoveOut, NumOut   to the chart's bank: 32 bytes of the waves' moves, and a row of a number
-;   WordAt, FarWord, LastDay, Play0, Play1, Sound, Idle
+;   WordAt, FarWord, LastDay, Play0, Play1, FarRead, FarX, Tick
 ;
 ; NuKernel and its copies are NUMERON's, and Many Worlds' before that.
 
@@ -175,6 +175,64 @@ NuKernel
         ldy #79
 NuFrom  lda #RAM_PIC
         sta $3E
+        lda frame               ; the options: scanlines, or flicker?
+        lsr
+        bcc .steady
+        bit opts
+        bpl .steady
+; Flicker. On every other frame each row has its two lines the other way round: the odd strips on
+; the top one and the even strips on the bottom one. So every dot is two lines tall, and solid, but each line of it is
+; lit on every other frame only.
+        lda #$80
+        sta HMP0
+        sta HMP1
+NuB     sta WSYNC               ; ---- 8 dots to the right, the odd strips
+        sta HMOVE               ; 3
+        lda COL1,y              ; 7
+        sta GRP0                ; 10
+        lda COL3,y              ; 14
+        sta GRP1                ; 17
+        ldx ZoneOf,y            ; 21
+        lda zc,x                ; 25
+        sta COLUP0              ; 28: before the sprites begin
+        sta.w COLUP1            ; 32
+        ldx COL9,y              ; 36
+        lda COL5,y              ; 40
+        sta GRP0                ; 43
+        lda COL7,y              ; 47
+        sta GRP1                ; 50
+        stx GRP0                ; 53
+        lda COL11,y             ; 57
+        sta GRP1                ; 60
+        lda #0                  ; 62
+        sta HMP0                ; 65
+        sta HMP1                ; 68
+        nop                     ; 70
+        sta HMOVE               ; 73: late, so 0 is 8 dots left
+        jsr Return              ; 85, which is 9 of the next line: ---- the even strips
+        nop                     ; 11
+        nop                     ; 13
+        nop                     ; 15
+        lda COL0,y              ; 19
+        sta GRP0                ; 22
+        lda COL2,y              ; 26
+        sta GRP1                ; 29
+        ldx COL8,y              ; 33
+        lda COL4,y              ; 37
+        sta GRP0                ; 40
+        lda COL6,y              ; 44
+        sta GRP1                ; 47
+        stx GRP0                ; 50
+        lda COL10,y             ; 54
+        sta GRP1                ; 57
+        lda #$80                ; 59
+        sta HMP0                ; 62
+        sta HMP1                ; 65
+        dey                     ; 67
+        bpl NuB                 ; 70
+        sta WSYNC
+        jmp HiOff
+.steady
         IF (<*) > $94           ; the loop must not cross a page
             jmp .go
             ALIGN 256
@@ -334,11 +392,16 @@ Kept    stx low
         ldx low
         rts
 
-; FarRead: the reading's slice, for line X. It is called from the chart's.
+; FarRead: the reading's slice, for line X. FarX: far.inc's, for X. Tick: its work for every frame. Changes X. All go back to the
+; room's own slice, and keep Y and the carry on the way.
 FarRead lda #SL_READ
-        jsr .in
+        bne Far                 ; always
+Tick    ldx #FX_TICK
+FarX    lda #SL_FAR
+Far     jsr .in
         jsr $F000
-        lda #SL_CHART
+        ldx room
+        lda RoomSlice,x
 .in     sta curslice
         sta $3F
         rts
@@ -367,26 +430,7 @@ LastOf  lda MonLen-1,y          ; or of month Y
 MonLen  .byte 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
 ; ---------------------------------------------------------------- sound
-; Idle: RESET, or two minutes of nothing, goes to the title.
-        SUBROUTINE
-Idle    ldx #0
-        lda btnNew
-        lsr
-        bcs .title
-        lda btnNew
-        ora joy
-        bne .z
-        lda frame
-        bne .r
-        inc idle
-        lda idle
-        cmp #28
-        bne .r
-.title  stx nextroom
-.z      stx idle
-.r      rts
-
-; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
+; far.inc plays them. These only say which, for each of the two voices.
         SUBROUTINE
 Play0   ldx #0
         beq .p
@@ -395,49 +439,3 @@ Play1   ldx #1
         lda #0
         sta sfxt,x
         rts
-
-        SUBROUTINE
-Sound   ldx #1
-.v      lda sfxt,x
-        beq .next
-        dec sfxt,x
-        jmp .n
-.next   ldy sfx,x
-        beq .n
-        lda SfxTab+3,y
-        beq .stop
-        sta sfxt,x
-        lda SfxTab,y
-        sta AUDC0,x
-        lda SfxTab+1,y
-        sta AUDF0,x
-        lda SfxTab+2,y
-        sta AUDV0,x
-        tya
-        clc
-        adc #4
-        sta sfx,x
-        bne .n
-.stop   sta AUDV0,x
-        sta sfx,x
-.n      dex
-        bpl .v
-        rts
-
-SfxTab  .byte 0
-SFX_TICK  = * - SfxTab
-        .byte 4, 17, 5, 1
-SFX_HUSH  = * - SfxTab
-        .byte 0, 0, 0, 0
-SFX_MOVE  = * - SfxTab
-        .byte 12, 14, 6, 2,  0, 0, 0, 0
-SFX_GO    = * - SfxTab
-        .byte 4, 29, 6, 5,   4, 23, 6, 5,   4, 19, 6, 9,   0, 0, 0, 0
-SFX_LAND  = * - SfxTab          ; a digit is done
-        .byte 6, 10, 10, 2,  6, 20, 7, 3,   0, 0, 0, 0
-SFX_DING  = * - SfxTab          ; a sum is done
-        .byte 4, 14, 8, 4,   4, 9, 8, 6,    4, 9, 4, 6,    4, 9, 2, 8,    0, 0, 0, 0
-SFX_PRINT = * - SfxTab          ; a day is printed
-        .byte 8, 2, 5, 1,    8, 5, 3, 1,    0, 0, 0, 0
-SFX_STOP  = * - SfxTab          ; there is no way there
-        .byte 6, 24, 6, 5,   0, 0, 0, 0

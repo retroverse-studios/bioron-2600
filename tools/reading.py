@@ -110,8 +110,8 @@ def pair_page(k, w, a, b, day):
 
 
 def menu(two):
-    return ["WHAT NEXT?"] + (["ANOTHER FRIEND", "BACK TO YOUR CHART"] if two else ["YOU AND A FRIEND", "BACK TO TODAY'S CHART"]) + [
-        "ANOTHER BIRTHDAY", "UP, DOWN, THEN FIRE"]
+    a, b = ("ANOTHER FRIEND", "BACK TO YOUR CHART") if two else ("YOU AND A FRIEND", "BACK TO TODAY'S CHART")
+    return ["WHAT NEXT?", a, "YOUR NEXT BIRTHDAY", b, "ANOTHER BIRTHDAY"]
 
 
 if __name__ == "__main__":

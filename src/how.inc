@@ -5,6 +5,7 @@
 ; in RAM, made by tools/how.py from words/how.txt: 96 dots by 80 rows, with a colour for every row.
 ; The loop is the lab kit's, less its cursor, which leaves the time to change the colour.
 ; The code never changes, so its squares are in the cartridge too, as playfield. Its loop is qr.inc's.
+; A cartridge with a page of options sets HOW_OPTS to the variable whose bit 7 asks for flicker, and gets a second loop.
 ; It needs KIT_SCANLINES, a slice of its own and HOW_BACK, the title's room, and nothing else of the cartridge's.
 
 howcode = mw                    ; not 0: the code is up. The kit's scratch, which nothing here uses
@@ -21,6 +22,9 @@ HowInit lda #0
         SUBROUTINE
 HowWork cmp #0
         bne .r
+        lda #$80                ; for the loop that flickers. The other sets its own
+        sta HMP0
+        sta HMP1
         lda joyNew
         ora btnNew
         beq .wait
@@ -46,6 +50,15 @@ HowKernel
         ldy #79
         lda howcode
         bne .code
+    IFCONST HOW_OPTS
+        lda frame
+        lsr
+        bcc .go
+        bit HOW_OPTS
+        bpl .go
+        jmp .other
+.go
+    ENDIF
         jmp .row
 
 .code   lda #$80                ; dark blue, on white
@@ -149,5 +162,57 @@ HowKernel
             ERR
         ENDIF
         jmp HiOff
+
+    IFCONST HOW_OPTS
+; Every other frame, with flicker: each row's two lines the other way round, so that every dot is two lines tall.
+.other
+.rowf   sta WSYNC               ; ---- 8 dots to the right, the odd strips
+        sta HMOVE               ; 3
+        lda How1,y              ; 7
+        sta GRP0                ; 10
+        lda How3,y              ; 14
+        sta GRP1                ; 17
+        ldx How9,y              ; 21
+        lda HowInk,y            ; 25
+        sta COLUP0              ; 28: before the sprites begin
+        sta COLUP1              ; 31
+        bit frame               ; 34
+        nop                     ; 36
+        lda How5,y              ; 40
+        sta GRP0                ; 43
+        lda How7,y              ; 47
+        sta GRP1                ; 50
+        stx GRP0                ; 53
+        lda How11,y             ; 57
+        sta GRP1                ; 60
+        lda #0                  ; 62
+        sta HMP0                ; 65
+        sta HMP1                ; 68
+        nop                     ; 70
+        sta HMOVE               ; 73: late, so 0 is 8 dots left
+        jsr Return              ; 9 of the next line: ---- the even strips
+        nop                     ; 11
+        nop                     ; 13
+        nop                     ; 15
+        lda How0,y              ; 19
+        sta GRP0                ; 22
+        lda How2,y              ; 26
+        sta GRP1                ; 29
+        ldx How8,y              ; 33
+        lda How4,y              ; 37
+        sta GRP0                ; 40
+        lda How6,y              ; 44
+        sta GRP1                ; 47
+        stx GRP0                ; 50
+        lda How10,y             ; 54
+        sta GRP1                ; 57
+        lda #$80                ; 59
+        sta HMP0                ; 62
+        sta HMP1                ; 65
+        dey                     ; 67
+        bpl .rowf               ; 70
+        sta WSYNC
+        jmp HiOff
+    ENDIF
 
         include "how_pic.inc"

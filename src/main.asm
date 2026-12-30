@@ -19,9 +19,13 @@ IN_SLICE        = 28
 SL_PAIR         = 9             ; the waves' moves again, for two people on one of them
 SL_MENU         = 10            ; room 0: the title, and its pictures after the first in slices 11 to 17
 SL_HOW          = 18            ; room 3: how it works
+SL_FAR          = 19            ; the sums, the sounds, and room 4: the options
+SL_MENU_F       = 20            ; the title's pictures again, 20 to 27, each with the kernel that flickers
 ROOM_DATES      = 1
 ROOM_CHART      = 2
 ROOM_HOW        = 3
+ROOM_OPTS       = 4
+HOW_OPTS        = opts          ; it flickers if the options say so
 HOW_BACK        = 0             ; where it goes back to
 RAM_CHART       = 1             ; the RAM bank its kernel reads: three pages of moves, and one of numbers
 RAM_KEEP        = 2             ; and the bank that keeps the dates
@@ -104,6 +108,13 @@ ZPEND
         org SL_HOW * $800
         rorg $F000
         include "how.inc"
+        ECHO "slice 18, how it works:", [$F800 - *]d, "bytes free"
+
+        org SL_FAR * $800
+        rorg $F000
+        include "far.inc"
+        ECHO "slice 19, the sums and the options:", [$F800 - *]d, "bytes free"
+        include "title_pics_f.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

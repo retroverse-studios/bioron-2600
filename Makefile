@@ -33,6 +33,7 @@ test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_how.py
 	$(PY) tests/test_title.py
+	$(PY) tests/test_options.py
 	$(PY) tests/test_game.py
 
 .PHONY: all test

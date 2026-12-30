@@ -109,19 +109,17 @@ rbit    = who                   ; the line that is ready to draw. Nothing asks f
         sta zc+Z_DATE+1
         sta zc+Z_DATE+2
         rts
-.menu   lda #C_TELLS
+.menu   lda #C_TELLS            ; the question, and then the list: only the line the stick is on is yellow
         cpx #0
         beq .date
         dex
         cpx pick
-        beq .does1
-        inx
-        cpx #4
-        beq .does
+        beq .on
         lda #C_QUIET
+        bne .line               ; always
+.on     lda #C_DOES
+.line   inx
         bne .p                  ; always
-.does1  inx
-        bne .does               ; always
 C_QUIET = $08                   ; tools/ink.py has the rule
 ReadInk .byte 0, C_BODY, C_FEEL, C_MIND, C_TELLS, C_TELLS
 DimInk  .byte C_BODY & $F0 | 2, C_FEEL & $F0 | 2, C_MIND & $F0 | 2
@@ -141,17 +139,17 @@ Menu    lda page
         and #$20
         beq .up
         inx
-        cpx #3
+        cpx #4
         bcc .set
         ldx #0
         beq .set                ; always
 .up     dex
         bpl .set
-        ldx #2
+        ldx #3
 .set    stx pick
         lda #SFX_TICK
         jsr Play0
-        ldx #3
+        ldx #4
 .i      stx bj
         txa
         ora #LINE_INK
@@ -394,8 +392,8 @@ Twelve  lda #12
         sta tlen
         rts
 Line24  .byte 0, 24, 48
-MenuTab .byte RL_WHAT, RL_FRIEND, RL_TODAY, RL_BIRTH, RL_PICK
-        .byte RL_WHAT, RL_OTHER, RL_YOURS, RL_BIRTH, RL_PICK
+MenuTab .byte RL_WHAT, RL_FRIEND, RL_BDAY, RL_TODAY, RL_BIRTH
+        .byte RL_WHAT, RL_OTHER, RL_BDAY, RL_YOURS, RL_BIRTH
 
 ; StateOf: how wave X, 1 to 3, is: 0 to 7. Keeps X.
         SUBROUTINE
