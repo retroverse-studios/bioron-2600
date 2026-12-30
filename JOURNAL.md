@@ -19,3 +19,9 @@
 There are 70 readings, two for each way a wave can be and for each kind of day, and the days take turns. The turns were first by odd and even. The feelings wave is 28 days long and always crosses on an even day, so two of its readings could never have come up. A count of all 21,252 days showed it.
 
 **What the test found.** Leaving the chart could crash the machine, because the first screen took the colours of the waves for something to draw. And turning back from the first page to the chart also moved the paper by a month. Both are fixed.
+
+**Two people, the same day.** The brief had two people on one chart from the start, because the gap between them never changes. Six waves at once would be a tangle, and the console has only three moving dots to give the paper. So one wave is shown at a time. You are in its colour and the friend is in white. Left and right change the wave, and fresh paper comes out four times as fast as the first time. The third dot is not needed, so it hides under the friend's.
+
+Fire then reads the gap: “ALWAYS 7 DAYS APART”, and a line or two about what that is like. There are 12 of these, for four sizes of gap on each wave, and a pair always gets the same ones. The reading now ends with a menu, WHAT NEXT?, as the other machines have, and the friend is on it. The machine knows them only as FRIEND.
+
+Holding the stick down used to leave the last line under the chart behind, because each new day started the words again from the top. Now they finish first and are then done once more. The test holds the stick for 200 frames, and no line is more than a day old.

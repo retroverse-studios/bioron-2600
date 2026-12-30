@@ -6,14 +6,14 @@ BIORON is made with the help of generative AI models. This page says what they d
 
 - **The brief.** Looked up the history, suggested the name and how it could work on the console, and wrote [`BRIEF.md`](BRIEF.md).
 - **The cartridge.** Designed the chart that runs down the screen, and wrote the 6502 assembly code, the Python programs that make its tables and pictures, the sounds and the words.
-- **The readings.** Wrote all 70, and chose which kind of day gets which.
+- **The readings.** Wrote all 70 for one person and the 12 for two, and chose which kind of day gets which.
 - **The tests.** Wrote the model of the sums and the program that plays the cartridge and checks it.
 - **The page.** Wrote the words, the HTML, the styles and the script. An image model painted the cabinet and the dust sheets, from descriptions that a language model wrote. A program drew the three waves on its screen.
 - **The documents.** Wrote the README, the journal and this page.
 
 ## What I did
 
-I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. When SABLON was finished I said to start this one. I looked at the first chart and kept it running down the screen. I agreed to the plan for the readings before they were written.
+I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggested I asked for a brief, and I agreed to the name. I asked for every one to work on the Atari 2600. When SABLON was finished I said to start this one. I looked at the first chart and kept it running down the screen. I agreed to the plan for the readings before they were written, and to putting two people on one chart.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 
@@ -25,7 +25,7 @@ The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan 
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- A program plays the cartridge with the joystick, in an emulator of the console's processor that counts every cycle. It enters dates, reads the count and the sums off the screen, and works out where each wave is on every line of the chart. It compares them all with the same sums done in Python, for pairs of dates from 1900 to 2099, chosen so that every reading comes up, and it reads every page. It also presses buttons at random, and checks that every frame has the right number of lines.
+- A program plays the cartridge with the joystick, in an emulator of the console's processor that counts every cycle. It enters dates, reads the count and the sums off the screen, and works out where each wave is on every line of the chart. It compares them all with the same sums done in Python, for pairs of dates from 1900 to 2099, chosen so that every reading comes up, and it reads every page. It does the same for pairs of people, on all three waves. It also presses buttons at random, and checks that every frame has the right number of lines.
 - The page was opened by a program at four screen sizes. It lifted the sheet and looked for errors.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/bioron-2600/issues) or send a pull request.

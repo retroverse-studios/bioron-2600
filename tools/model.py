@@ -31,6 +31,17 @@ def says(r, period):
     return "CROSSING" if h is None else ("UP" if h > 0 else "DOWN") + f" {abs(h)}"
 
 
+
+def gap(a, b, period):
+    """How far b's wave is ahead of a's, 0 to period-1. It is the same on every day there is."""
+    return (a - b).days % period
+
+
+def apart(g, period):
+    """The same gap the shorter way round: the days between two people."""
+    return min(g, period - g)
+
+
 # ---------------------------------------------------------------- the chart
 L = 4                                   # TV lines in a day
 LINES = 96                              # and in the chart: 24 days

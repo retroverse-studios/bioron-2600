@@ -16,10 +16,13 @@ SL_MOVES        = 4             ; and how its waves move
 SL_READ         = 5             ; the reading, under the chart
 SL_SAYS         = 6             ; and its words: 28 readings here, 28 in the next and 14 in the one after
 IN_SLICE        = 28
+SL_PAIR         = 9             ; the waves' moves again, for two people on one of them
 RAM_CHART       = 1             ; the RAM bank its kernel reads: three pages of moves, and one of numbers
-RAM_KEEP        = 2             ; and the bank that keeps the two dates
+RAM_KEEP        = 2             ; and the bank that keeps the dates
 K_BORN          = 0             ; day, month, year of birth
 K_TODAY         = 3             ; and of today
+K_FRIEND        = 6             ; and of a friend's birth
+K_GAP           = 9             ; three bytes: how many days the friend's waves are ahead
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -81,6 +84,10 @@ ZPEND
         org [SL_SAYS+2] * $800
         rorg $F000
         include "reading2.inc"
+
+        org SL_PAIR * $800
+        rorg $F000
+        include "pairs.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

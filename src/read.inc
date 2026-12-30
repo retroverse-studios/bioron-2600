@@ -1,29 +1,39 @@
 ; read.inc: the reading, a slice of its own, called by FarRead from the chart's.
 ;
 ; Five pages of words under the paper, about the day in the middle of it: a page for each
-; wave, one for the three together, and one with two sums that are sure. tools/reading.py
-; says the same in Python, and words/readings.txt has the words.
+; wave, one for the three together, and one with two sums that are sure. Then a menu, page 6.
+; With a friend, the lines under the paper itself are made here too, and page 5 is about the gap. tools/reading.py
+; says the same in Python, and words/readings.txt and words/two.txt have the words.
 ;
 ; X says what is wanted:
 ;   0 to 4          line X of the page: tptr and rslice are where its 24 characters are
 ;   LINE_INK + 0-4  that line is drawn: give it its colour
+;   SET_UP          the paper is to be printed: ring, ph and lp
 ;   ALL_INKS        the waves' colours for the page. The one it is about is bright and the others are dim
 ;   IS_TODAY        Y = 0 if the day is the one the machine was told is today
+;   MENU            every frame of a page: the stick may be choosing
 
 LINE_INK = $80
+SET_UP  = $A0
 ALL_INKS = $C0
 IS_TODAY = $E0
-rslice  = w                     ; the slice its characters are in: dslice has other uses between one turn and the next
+MENU    = $F0
 rbit    = who                   ; the line that is ready to draw. Nothing asks for a date here
 
         SUBROUTINE
         cpx #LINE_INK
-        bcc RdLine
-        cpx #ALL_INKS
+        bcs .n0
+        jmp RdLine
+.n0     cpx #SET_UP
         bcc .ink
-        beq .waves
+        bne .n1
+        jmp SetUp
+.n1     cpx #IS_TODAY
+        bcc .waves
+        beq .today
+        jmp Menu
 ; Is it today?
-        ldy #K_TODAY
+.today  ldy #K_TODAY
         lda eday
         jsr .same
         lda mon
@@ -43,6 +53,8 @@ rbit    = who                   ; the line that is ready to draw. Nothing asks f
 
 .waves  lda #C_TELLS
         sta inkT
+        ldy view
+        bne .two
         ldx #2
 .w      txa
         clc
@@ -61,34 +73,185 @@ rbit    = who                   ; the line that is ready to draw. Nothing asks f
         dex
         bpl .w
         rts
+.two    sta inkF                ; you in the wave's colour, the friend white, and the ball under the friend
+        sta inkM
+        lda ReadInk,y
+        sta inkB
+        rts
 
 .ink    txa
         and #$0F
-        beq .head
         tax
-        lda #C_TELLS
+        lda page
+        cmp #6
+        beq .menu
+        ldy view
+        beq .plain
+        cmp #0
+        bne .plain
+        cpx #3                  ; under a friend's chart: the gap and you in the wave's colour
+        bcs .white
+        lda ReadInk,y
+        bne .p                  ; always
+.plain  cpx #0
+        beq .head
+.white  lda #C_TELLS
         cpx #4
         bne .p
-        lda #C_DOES
+.does   lda #C_DOES
 .p      sta zc+Z_LINE-1,x
         rts
-.head   ldx page
-        lda ReadInk,x
-        sta zc+Z_DATE
+.head   ldx view                ; a friend's page is about the wave on show
+        bne .h
+        ldx page
+.h      lda ReadInk,x
+.date   sta zc+Z_DATE
         sta zc+Z_DATE+1
         sta zc+Z_DATE+2
         rts
+.menu   lda #C_TELLS
+        cpx #0
+        beq .date
+        dex
+        cpx pick
+        beq .does1
+        inx
+        cpx #4
+        beq .does
+        lda #C_QUIET
+        bne .p                  ; always
+.does1  inx
+        bne .does               ; always
+C_QUIET = $06
 ReadInk .byte 0, C_BODY, C_FEEL, C_MIND, C_TELLS, C_TELLS
 DimInk  .byte C_BODY & $F0 | 2, C_FEEL & $F0 | 2, C_MIND & $F0 | 2
 InkAt   .byte inkB, inkF, inkM
 
+; ---------------------------------------------------------------- the menu, and setting up the paper
+; Menu: on page 6, up and down choose.
+        SUBROUTINE
+Menu    lda page
+        eor #6
+        ora dl                  ; once it is all there
+        bne .r
+        ldx pick
+        lda joyNew
+        and #$30
+        beq .r
+        and #$20
+        beq .up
+        inx
+        cpx #3
+        bcc .set
+        ldx #0
+        beq .set                ; always
+.up     dex
+        bpl .set
+        ldx #2
+.set    stx pick
+        lda #SFX_TICK
+        jsr Play0
+        ldx #3
+.i      stx bj
+        txa
+        ora #LINE_INK
+        tax
+        jsr $F000
+        ldx bj
+        dex
+        bne .i
+.r      rts
+
+; SetUp: how long each of the three objects takes to come round, and where the lowest line of the paper is on its way.
+        SUBROUTINE
+SetUp   ldx #2
+.p      stx bi
+        lda view
+        beq .own
+        cpx #0
+        beq .you
+        jsr Theirs
+        jmp .got
+.you    tax
+        dex
+.own    lda rem,x
+.got    sta bj
+        lda Cycle,x
+        asl
+        asl
+        ldx bi
+        sta ring,x
+        lda bj
+        asl
+        asl
+        clc
+        adc #LINES/2+1
+        cmp ring,x
+        bcc .s
+        sbc ring,x
+.s      sta ph,x
+        dex
+        bpl .p
+        lda #128
+        sta ring+3
+        lda #LINES/2+2
+        sta lp
+        rts
+
+; Gap: days the friend is ahead on the wave on show, in A. X = the wave, 0 to 2.
+; Theirs: the friend's day of that wave, likewise. Apart: the gap the shorter way round, in A and bi.
+        SUBROUTINE
+Gap     ldx view
+        dex
+        txa
+        clc
+        adc #K_GAP
+        tay
+        jmp Kept
+Theirs  jsr Gap
+        clc
+        adc rem,x
+        cmp Cycle,x
+        bcc .r
+        sbc Cycle,x
+.r      rts
+Apart   jsr Gap
+        sta bi
+        lda Cycle,x
+        sec
+        sbc bi
+        cmp bi
+        bcs .is
+        sta bi
+.is     lda bi
+        rts
+
 ; ---------------------------------------------------------------- a line
         SUBROUTINE
 RdLine  lda page
+        cmp #6
+        beq .menu
         cmp #5
         bne .say
-        jmp Sure
-.say    cpx #0
+        cpx #4                  ; both end alike
+        beq .last
+        lda view
+        beq .sure
+        jmp Always
+.sure   jmp Sure
+.last   lda #RL_NEXT
+        jmp Fixed
+.menu   txa
+        ldy view
+        beq .m
+        adc #4                  ; carry set
+.m      tay
+        lda MenuTab,y
+        jmp Fixed
+.say    cmp #0
+        bne .page
+        jmp Under
+.page   cpx #0
         beq .head
         cpx #4
         bcc .three
@@ -195,7 +358,8 @@ InBuf   lda #buf
         lsr
         rol bi
         lda bi
-.at     ldy #SL_SAYS
+.at
+Says72  ldy #SL_SAYS
 .sl     cmp #IN_SLICE
         bcc .in
         sbc #IN_SLICE
@@ -230,6 +394,8 @@ Twelve  lda #12
         sta tlen
         rts
 Line24  .byte 0, 24, 48
+MenuTab .byte RL_WHAT, RL_FRIEND, RL_TODAY, RL_BIRTH, RL_PICK
+        .byte RL_WHAT, RL_OTHER, RL_YOURS, RL_BIRTH, RL_PICK
 
 ; StateOf: how wave X, 1 to 3, is: 0 to 7. Keeps X.
         SUBROUTINE
@@ -245,27 +411,13 @@ WaveAt  .byte 0, 23, 51
         SUBROUTINE
 Sure    cpx #3
         bcc .top
-        bne .foot
         jmp .wait
-.foot
-        ldx #IS_TODAY
-        jsr $F000
-        tya
-        beq .chart
-        lda #RL_TODAY
-        jmp Fixed
-.chart  lda #RL_CHART
-        jmp Fixed
 .top    cpx #2
         bne .made
         lda #RL_AGAIN
         jmp Fixed
 
-.made   ldy #23                 ; the rest are made in buf
-        lda #" "
-.b      sta.wy buf,y
-        dey
-        bpl .b
+.made   jsr Clear               ; the rest are made in buf
         cpx #0
         bne .cross
         lda n                   ; DAY 17167 OF YOUR LIFE
@@ -318,11 +470,7 @@ Sure    cpx #3
 .many   jsr Say
         jmp InBuf
 
-.wait   ldy #23                 ; IN 4085 DAYS: what is left of the 21252
-        lda #" "
-.b2     sta.wy buf,y
-        dey
-        bpl .b2
+.wait   jsr Clear               ; IN 4085 DAYS: what is left of the 21252
         lda n
         sta bi
         lda n+1
@@ -353,6 +501,139 @@ Sure    cpx #3
         ldx #SayIn-Says
         jsr Say
         jmp .count
+
+; Clear: 24 blanks to buf. Keeps X.
+Clear   ldy #23
+        lda #" "
+.b      sta.wy buf,y
+        dey
+        bpl .b
+        rts
+
+; ---------------------------------------------------------------- two people
+; Always: page 5. How far apart, and what that means: a reading for each wave and each of four gaps, after the other 70.
+        SUBROUTINE
+Always  cpx #0
+        bne .says
+        jsr Clear
+        jsr Apart
+        ldy #4
+        cmp #0
+        beq .say
+        ldy #2
+.say    ldx #SayAlw-Says
+        jsr Say
+        jsr GapSays
+        jmp InBuf
+.says   stx low
+        lda low
+        pha
+        jsr Apart               ; which uses low
+        pla
+        sta low
+        lda bi
+        beq .got                ; in step: 0
+        cmp Most,x
+        beq .most
+        ldy #1                  ; close
+        cmp Quart,x
+        beq .y
+        bcc .y
+        iny                     ; far
+        bne .y                  ; always
+.most   ldy #3                  ; and opposite
+.y      tya
+.got    sta bi
+        txa
+        asl
+        asl
+        adc bi
+        adc #70
+        jmp Says72
+
+; Under: under the paper, lines 1 to 3: the gap, you and the friend.
+        SUBROUTINE
+Under   jsr Clear
+        cpx #2
+        beq .you
+        bcs .friend
+        lda view
+        asl
+        asl
+        sta bi
+        asl
+        adc bi
+        tax
+        ldy #0
+.n      lda WaveWord-12,x
+        sta.wy buf,y
+        inx
+        iny
+        cpy #10
+        bne .n
+        jsr Apart
+        ldy #11
+        jsr GapSays
+        jmp InBuf
+.friend ldy #2
+        ldx #SayThem-Says
+        jsr Say
+        jsr Theirs
+        jmp .day
+.you    ldy #2
+        ldx #SayYou-Says
+        jsr Say
+        ldx view
+        dex
+        lda rem,x
+.day    clc                     ; how high wave X is on day A of it
+        adc TallAt,x
+        tax
+        lda Tall,x
+        sta bi
+        ldy #11
+        ldx #SayCr-Says
+        cmp #$7F
+        beq .cross
+        ldx #SayUp1-Says
+        asl
+        bcc .up
+        lsr
+        sta bi
+        ldx #SayDn-Says
+.up     jsr Say
+        lda #0
+        sta bj
+        sta bk
+        ldy #18                 ; the number, its units under each other
+        lda bi
+        cmp #10
+        bcs .ten
+        iny
+.ten    cmp #100
+        bcc .num
+        dey
+.num    jsr Decimal
+        jmp InBuf
+.cross  jsr Say
+        jmp InBuf
+TallAt  .byte 0, 23, 51
+
+; GapSays: bi days apart, to buf from Y on.
+        SUBROUTINE
+GapSays lda bi
+        bne .some
+        ldx #SayStep-Says
+        jmp Say
+.some   lda #0
+        sta bj
+        sta bk
+        jsr Decimal
+        ldx #SayAp1-Says
+        lda t0
+        beq .one
+        ldx #SayAp-Says
+.one    jmp Say
 
 ; Say: the characters at Says + X, up to a 0, to buf from Y on.
         SUBROUTINE
@@ -423,5 +704,14 @@ SayTom  .byte " TO", $5B, $5C, "ORRO", $5D, $5E, 0      ; the wide M and W, each
 SayDays .byte " DAYS", 0
 SayOne  .byte " DAY", 0
 SayIn   .byte "IN ", 0
+SayAlw  .byte "AL", $5D, $5E, "AYS ", 0                 ; and the W
+SayAp   .byte " DAYS APART", 0
+SayAp1  .byte " DAY APART", 0
+SayStep .byte "IN STEP", 0
+SayYou  .byte "YOU", 0
+SayThem .byte "FRIEND", 0
+SayUp1  .byte "UP", 0
+SayDn   .byte "DO", $5D, $5E, "N", 0
+SayCr   .byte "CROSSING", 0
 
         include "reading_tables.inc"

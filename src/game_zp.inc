@@ -29,7 +29,7 @@ pm      = zc+11
 pl      = zc+13
 
 state   ds 1                    ; 0 asking for a date, 1 counting; ST_ from chart.inc
-who     ds 1                    ; 0 the birthday, 1 today
+who     ds 1                    ; 0 the birthday, 1 today, 2 a friend's birthday, 3 their sums
 field   ds 1                    ; the part of the date being changed: 0 day, 1 month, 2 year. Counting: sums on show. Chart: the kernel's
 day     ds 1                    ; the day asked for, 1-31
 mon     ds 1                    ; 1-12
@@ -56,6 +56,11 @@ inkB    = iris
 inkF    = irisT
 inkM    = dg
 inkT    = dgend
+; And these: room 0 has nothing to draw while the chart is there.
+view    = dm                    ; 0: your three waves. 1 to 3: you and a friend on body, feelings or mind
+pick    = du                    ; the line of the menu, 0 to 2
+again   = fast                  ; 1: the day changed while its words were being drawn, so draw them once more
+rslice  = state                 ; the slice the reading's characters are in: dslice has other uses between one turn and the next
 sfx     ds 2                    ; two sounds at once: a step in SfxTab each,
 sfxt    ds 2                    ; and frames left of it
 ; The sums.
@@ -65,3 +70,4 @@ dow     ds 1                    ; the day of the week, 0 Monday
 buf     ds 24                   ; a line of words being made
 big     = buf+12                ; five digits on show; 10 is blank
 digits  = buf+17                ; and what they will be
+ring    ds 4                    ; the chart: how many lines each of its three waves takes to come round, and the ring of numbers

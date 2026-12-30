@@ -1,4 +1,4 @@
-"""What the machine says about a day: words/readings.txt, and which of them a day gets.
+"""What the machine says about a day, or about two people: words/readings.txt and words/two.txt, and which of them it is.
 
     python3 tools/reading.py [BIRTHDAY DAY]       check them all, or print one day's reading; dates are 1977-09-11
 """
@@ -14,6 +14,7 @@ SHORT = ("CROSSING", "RISING", "HIGH", "EASING OFF", "CROSSING", "SINKING", "LOW
 DAYS = ("ALL UP", "ALL DOWN", "ONLY BODY UP", "ONLY FEELINGS UP", "ONLY MIND UP", "ONLY BODY DOWN", "ONLY FEELINGS DOWN",
         "ONLY MIND DOWN", "ONE CROSSES", "TWO CROSS", "THREE CROSS")
 BY_WAVE = (1, 2, 3, 7, 4, 6, 5, 0)      # by which are up: 1 body, 2 feelings, 4 mind
+APART = ("IN STEP", "CLOSE", "FAR", "OPPOSITE")
 PEAK = 85                               # high, or low, from this height on
 WIDTH = 24
 
@@ -35,22 +36,22 @@ def next_crossing(r, period):
     return next(d for d in range(1, period) if model.height((r + d) % period, period) is None)
 
 
-def load():
+def load(name, keys, each):
     out = {}
-    for text in open(os.path.join(HERE, "..", "words", "readings.txt")):
+    for text in open(os.path.join(HERE, "..", "words", name)):
         if text.strip() and text[0] != "#":
             who, how, *three = [x.strip() for x in text.split("|")]
             assert len(three) == 3, text
             for x in three:
                 assert len(cells(x)) <= WIDTH, f"{len(cells(x))} cells: {x}"
             out.setdefault((who, how), []).append(three)
-    keys = [(w, s) for w, _ in model.WAVES for s in STATES] + [("DAY", d) for d in DAYS]
     assert sorted(out) == sorted(keys), set(out) ^ set(keys)
-    assert all(len(v) == 2 for v in out.values())
+    assert all(len(v) == each for v in out.values())
     return [three for k in keys for three in out[k]]       # in the cartridge's order
 
 
-READINGS = load()
+READINGS = load("readings.txt", [(w, s) for w, _ in model.WAVES for s in STATES] + [("DAY", d) for d in DAYS], 2)
+TWO = load("two.txt", [(w, a) for w, _ in model.WAVES for a in APART], 1)
 
 
 def turn(n):
@@ -75,19 +76,42 @@ def days(n):
     return f"{n} DAY" + "S" * (n != 1)
 
 
-def page(k, n, today=True):
-    """The five lines of page k, 1 to 5, on day n: `today` if that is the day the machine was told it is."""
+def page(k, n):
+    """The five lines of page k, 1 to 5, on day n."""
     if k == 5:
         wait = min(next_crossing(n % p, p) for _, p in model.WAVES)
         return [f"DAY {n} OF YOUR LIFE", "NEXT CROSSING" + (" TOMORROW" if wait == 1 else ": " + days(wait)),
                 "ALL THREE START AGAIN", "IN " + days(model.TOGETHER - n % model.TOGETHER),
-                "FIRE: BACK TO THE CHART" if today else "FIRE: BACK TO TODAY"]
+                "FIRE: WHAT NEXT?"]
     if k == 4:
         head = "ALL THREE TOGETHER"
     else:
         name, period = model.WAVES[k - 1]
         head = f"{name} {SHORT[state(n % period, period)]}"
     return [head] + READINGS[number(k, n)] + ["FIRE: GO ON"]
+
+
+def kind(d, period):
+    """Which of APART two people d days apart are."""
+    return 0 if d == 0 else 3 if d == period // 2 else 1 if d <= period // 4 else 2
+
+
+def gap_says(d):
+    return f"{days(d)} APART" if d else "IN STEP"
+
+
+def pair_page(k, w, a, b, day):
+    """For two people born on a and b, and wave w: the lines under the chart (k = 0, and the last line is help), or the reading (5)."""
+    name, period = model.WAVES[w]
+    d = model.apart(model.gap(a, b, period), period)
+    if k == 5:
+        return ["ALWAYS " + gap_says(d)] + TWO[w * 4 + kind(d, period)] + ["FIRE: WHAT NEXT?"]
+    return [f"{name} {gap_says(d)}"] + [f"{who} {model.says((day - x).days % period, period)}" for who, x in (("YOU", a), ("FRIEND", b))]
+
+
+def menu(two):
+    return ["WHAT NEXT?"] + (["ANOTHER FRIEND", "BACK TO YOUR CHART"] if two else ["YOU AND A FRIEND", "BACK TO TODAY'S CHART"]) + [
+        "ANOTHER BIRTHDAY", "UP, DOWN, THEN FIRE"]
 
 
 if __name__ == "__main__":

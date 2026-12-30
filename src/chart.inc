@@ -5,6 +5,10 @@
 ; through: up and down by a day, left and right by a month. The day in the middle is
 ; the one the words are about: eday, mon, yr, dow, rem and n are all its own.
 ;
+; With a friend (view is not 0) one wave is on the paper at a time, and all three objects
+; follow it: missile 0 is you, missile 1 the friend, and the ball hides under the
+; friend. Left and right then change the wave, which is printed afresh.
+;
 ; A line of the chart is a quarter of a day. Line t, counted from the first line of the day
 ; of birth, is entry -t of each table, so that the kernel, which counts down, reads a
 ; table forwards. All that moves is where in the tables it begins: ph and lp.
@@ -25,7 +29,10 @@ ChWork  cmp #0
         lda room                ; gone again?
         beq .out
         jsr ChMove
-        jsr ChPlace
+        lda again
+        beq .place
+        jsr Redraw
+.place  jsr ChPlace
         jmp ChUnits
 .new    lda #0
         sta step
@@ -52,12 +59,25 @@ ChWork  cmp #0
         lsr
         lsr
         lsr
-        pha
-        ora #>MoveBODY
-        sta sptr+1
-        pla
+        tay
         ora #>$F400
         sta wp+1
+        tya
+        ldy #SL_MOVES
+        ora #>MoveBODY
+        sta sptr+1
+        lda view
+        beq .mine
+        lda wp+1                ; a friend: one wave's moves for the left of the paper, twice, and then for the right
+        and #3
+        lsr
+        clc
+        adc view
+        adc view
+        adc #$EE
+        sta sptr+1
+        ldy #SL_PAIR
+.mine   sty dslice
         txa
         asl
         asl
@@ -66,8 +86,6 @@ ChWork  cmp #0
         asl
         sta sptr
         sta wp
-        lda #SL_MOVES
-        sta dslice
         jmp MoveOut
 ; Steps 24 to 27: 24 days back, six at a time.
 .back   cpx #28
@@ -80,27 +98,18 @@ ChWork  cmp #0
 .out    rts
 ; Step 28: where the lowest line of the paper is, on that day.
 .start  bne .wait
-        ldx #2
-.p      lda rem,x
-        asl
-        asl
-        clc
-        adc #LINES/2+1
-        cmp Lines4,x
-        bcc .s
-        sbc Lines4,x
-.s      sta ph,x
-        dex
-        bpl .p
-        lda #LINES/2+2
-        sta lp
+        ldx #SET_UP
+        jsr FarRead
         lda #NEAR               ; the number of the day already at the foot of it, which will be at the top. The rest come as the paper does
         ldx #126
         jsr Number
         ldx #ALL_INKS
         jsr FarRead
-        lda #$FE                ; the date waits for the paper
-        sta dl
+        lda #$FE                ; the date waits for the paper,
+        ldx view
+        beq .dl
+        lda #$10                ; and all of a friend's lines but the last
+.dl     sta dl
         rts
 ; Step 29: once the words are ready, show them, and print.
 .wait   lda dl
@@ -116,8 +125,7 @@ ChWork  cmp #0
         sta step
         rts
 
-ChInk   .byte 0, 0, 0, C_BODY, C_FEEL, C_MIND, C_DOES
-Lines4  .byte 23*4, 28*4, 33*4
+ChInk   .byte C_BODY, C_FEEL, C_MIND
 Whole   .byte 23, 28, 33
 
 ; ---------------------------------------------------------------- the controls
@@ -134,17 +142,29 @@ ChInput lda btnNew
         jsr Still
         bne .stick
         ldx page
-        inx
         cpx #6
+        beq .pick
+.fwd    inx
+        cpx #1
         bne .turn
-        ldx #IS_TODAY           ; and after the last, today again
+        ldy view                ; two people have one page, 5, and then the menu
+        beq .turn
+        ldx #5
+.turn   jmp Turn
+.pick   lda #ST_PAIR
+        ldx pick
+        beq .leave
+        dex
+        bne .born
+        lda view
+        bne .today
+        ldx #IS_TODAY
         jsr FarRead
         tya
-        beq .shut
-        lda #ST_AGAIN
+        tax
+        beq .turn               ; it is today: only the chart
+.today  lda #ST_AGAIN
         bne .leave              ; always
-.shut   tax                     ; it is today: only the chart
-.turn   jmp Turn
 .held   lda hold
         bne .count
         bit btnNew              ; still down from before the chart came: that does not count
@@ -162,39 +182,75 @@ ChInput lda btnNew
         sta dgend
         sta dl
         sta lhalf
+        sta view
+        sta pick
         dec room
 .out    rts
 
 .stick  lda page
         beq .chart
-        ldx page                ; the stick turns pages too
+        ldx #MENU               ; the stick chooses in the menu,
+        jsr FarRead
+        ldx page                ; and turns pages too
         lda joyNew
         asl
         bcs .on1
         bpl .out
         dex
-        jmp Turn
-.on1    inx
-        cpx #6
+        ldy view
+        beq .turn
+        cpx #4
         bne .turn
+        ldx #0
+        beq .turn               ; always
+.on1    cpx #6
+        bne .fwd
         rts
-.chart  inc w                   ; the last line takes turns
-        bne .same
-        lda head
-        clc
-        adc #1
+.chart  lda joy
+        bne .on
+        sta rep
+        inc w                   ; the last line takes turns
+        bne .r
+        ldx head
+        inx
+        txa
         and #3
         sta head
         lda dl
         ora #$10
         sta dl
-.same   lda joy
-        bne .on
-        sta rep
 .r      rts
+; Left or right, with a friend: another wave, and fresh paper.
+.wave   lda joyNew
+        and #$C0
+        beq .r
+        jsr Still
+        bne .r
+        ldx view
+        lda joyNew
+        bmi .up
+        dex
+        bne .v
+        ldx #3
+        bne .v                  ; always
+.up     inx
+        cpx #4
+        bne .v
+        ldx #1
+.v      stx view
+        lda #$FF
+        sta step
+        lda #SFX_MOVE
+        jmp Play0
 .on     lda paper
         cmp #LINES
         bne .r                  ; still printing
+        lda view
+        beq .move
+        lda joy
+        and #$30
+        beq .wave
+.move
         jsr Still
         bne .busy               ; still on its way
         lda rep
@@ -224,9 +280,9 @@ ChInput lda btnNew
 .set    stx goal
 .busy   lda rep
         cmp #16
-        bcs .out
+        bcs .q
         inc rep
-        rts
+.q      rts
 
 ; Still: Z set if all the paper is out and it is not moving.
 Still   lda paper
@@ -246,54 +302,53 @@ Turn    stx page
         jsr FarRead
         lda #0
         sta lhalf
-        ldx #$FF
-        stx rbit                ; no line is ready
-        ldx page
-        beq Own
-        ldx #6
+        sta again
+        ldx #9
 .z      sta zc+Z_DATE,x
         dex
         bpl .z
-        sta zc+Z_LINE
-        sta zc+Z_LINE+1
-        sta zc+Z_LINE+2
-        sta zc+Z_LINE+3
+        stx rbit                ; no line is ready
+        ldx page
+        beq Own
         lda #$1F
         sta dl
         rts
 
 ; Own: the chart's own words, and their colours.
-Own     ldx #6
+Own     lda #C_DOES
+        sta zc+Z_LINE+3
+        ldy #$1F
+        lda view                ; a friend's lines come up when they are drawn, as a page's do
+        bne .p
+        ldx #2
 .i      lda ChInk,x
-        sta zc+Z_HEAD,x
+        sta zc+Z_LINE,x
         dex
         bpl .i
-        ldx paper               ; the date waits for the paper
+        ldy #$FF
+.p      ldx paper               ; the date waits for the paper
         cpx #LINES
         bne .r
-        lda #C_TELLS
-        sta zc+Z_DATE
-        sta zc+Z_DATE+1
-        sta zc+Z_DATE+2
-        lda #$FF
-        sta dl
+        sty dl
 .r      rts
 
 ; ---------------------------------------------------------------- moving the paper
-; ChMove: a line or, a month at a time, four. A day's sums are done as it begins to pass.
+; ChMove: a line or, a month at a time or with a friend, four. A day's sums are done as it begins to pass.
         SUBROUTINE
-ChMove  lda #1
-        sta bj
+ChMove  ldx #1
         lda paper
         cmp #LINES
-        bne .l
-        lda goal
+        beq .far
+        lda view
+        beq .n
+        bne .four               ; always
+.far    lda goal
         bpl .p
         eor #$FF
 .p      cmp #3
-        bcc .l
-        lda #4
-        sta bj
+        bcc .n
+.four   ldx #4
+.n      stx bj
 .l      lda left
         bne .line
         lda goal
@@ -337,7 +392,7 @@ ChMove  lda #1
         ldx #3
 .f      inc ph,x                ; lp follows the three phases, and has 128 places
         lda ph,x
-        cmp Rings,x
+        cmp ring,x
         bne .f2
         lda #0
         sta ph,x
@@ -349,10 +404,6 @@ ChMove  lda #1
         inc paper
         cmp #LINES-1            ; all of it is out
         bne .more
-        lda #C_TELLS
-        sta zc+Z_DATE
-        sta zc+Z_DATE+1
-        sta zc+Z_DATE+2
         jsr Redraw
         jmp .next
 .more   cmp #0                  ; never one line: the kernel needs two
@@ -366,7 +417,7 @@ ChMove  lda #1
         lda ph,x                ; 128 to 131 are places too
         cmp #$FF
         bne .b2
-        lda Rings,x
+        lda ring,x
         sec
         sbc #1
         sta ph,x
@@ -380,15 +431,23 @@ ChMove  lda #1
         sta goal
         lda #SFX_STOP
         jmp Play0
-Rings   .byte 23*4, 28*4, 33*4, 128
 
-; Redraw: the date and the three heights are to draw.
+; Redraw: the date and the three lines under it are to draw. If they still are, for the day before, they are finished
+; first and then done again, so that a stick held down does not keep the last of them waiting.
 Redraw  lda dl
+        and #$0F
+        tax
+        beq .now
+        lda #1
+.now    sta again
+        bne .r2
+        lda dl
         ora #$0F
         sta dl
-        lda #0                  ; from the left: half of the day before may be there
-        sta lhalf
-        rts
+        stx lhalf
+        dex
+        stx rbit
+.r2     rts
 
 ; DayOn: a day later. Carry set: there are no more days.
         SUBROUTINE
@@ -569,7 +628,7 @@ ChPlace ldx #TODAY_TOP
         beq .z
         eor #$FF
         sec
-        adc Rings,y
+        adc.wy ring,y
 .z      sta pb,x
         tya
         ora #$F0
@@ -585,7 +644,11 @@ ChPlace ldx #TODAY_TOP
         txa
         asl
         tay
-        lda.wy pb,y
+        lda view
+        beq .o
+        tax                     ; a friend: all on the one wave
+        dex
+.o      lda.wy pb,y
         clc
         adc PlaceLo,x
         sta sptr
@@ -653,23 +716,28 @@ ChUnits bit step
         bcs .words
         txa
         beq .date
+        lda view
+        bne .read
         jsr High                ; right half only
         lda #12
         sta tcol
         jmp .clear
-.date   jsr Date
-        lda lhalf
-        sta tcol
-        beq .mk
+.date   lda lhalf               ; made once, and drawn in halves
+        bne .made
+        jsr Date
+        lda #0
+.made   sta tcol
         clc
         adc #buf
         sta tptr
-        bne .halves             ; always
-.mk     lda #buf
-        sta tptr
-.halves ldx #0
+        ldx #0
         jsr .turn
-        jmp DrawStr
+        bne .half
+        lda #C_TELLS
+        sta zc+Z_DATE
+        sta zc+Z_DATE+1
+        sta zc+Z_DATE+2
+.half   jmp DrawStr
 .clear  lda dl
         and ChClr,x
         sta dl
@@ -682,6 +750,7 @@ ChUnits bit step
         lda dl
         and ChClr,x
         sta dl
+        lda lhalf               ; Z set: it was the second
 .t      rts
 .read   cpx rbit                ; a line of the reading: found or made in one turn,
         beq .ready
@@ -698,10 +767,13 @@ ChUnits bit step
         jmp FarRead
 .nr     rts
 .words  bne .name
-        lda head
-        clc
-        adc #W_STICK1
-        jsr WordAt
+        ldy head
+        lda Helps,y
+        ldy view
+        beq .help
+        ldy head
+        lda Helps+4,y
+.help   jsr WordAt
 .halfof lda lhalf
         sta tcol
         clc
@@ -722,6 +794,7 @@ ChUnits bit step
         sta dl
         jmp NuStr
 
+Helps   .byte W_STICK1, W_STICK2, W_STICK3, W_STICK4, W_STICK1, W_PAIR2, W_PAIR3, W_STICK4
 ChRow   .byte 50, 56, 62, 68, 74, 56, 62, 68
 ChClr   .byte $FE, $FD, $FB, $F7, $EF, $DF, $BF, $7F
 

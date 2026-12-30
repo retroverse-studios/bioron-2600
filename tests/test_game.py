@@ -6,8 +6,9 @@
 Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are entered as a player would, some of them
 at the ends of months and years, and the count and its three sums read off the screen. Then the chart. Where each wave
 is on each of its 96 lines is worked out from what the program wrote to the TIA, and compared with the model, with the
-paper's shade and the numbers beside the days; and so are the words under it, and all five pages of the reading. More pairs of dates are put
-straight into the RAM that keeps them, chosen so that every reading comes up. Then the stick, a day and a month at a time, to both ends of what
+paper's shade and the numbers beside the days; and so are the words under it, and all five pages of the reading. Then a friend: the chart of each wave for two, the gap, and what
+the machine says about it. More pairs of dates are put
+straight into the RAM that keeps them, chosen so that every reading comes up, for one person and for two. Then the stick, a day and a month at a time, to both ends of what
 there is; the ways back; buttons at random; and the checks every kit cartridge owes: every
 frame 262 lines, no stray read or write, the stack clear of the variables.
 """
@@ -77,9 +78,14 @@ class Game(Lab):
             self.frame()
         raise AssertionError("a test has lost its way")
 
+    seen = (None, None)
+
     def grid(self):
-        lit = self.picture()
-        return [[(x, y) in lit for x in range(96)] for y in range(80)]
+        """The picture, worked out once a frame."""
+        if self.seen[0] != self.n:
+            lit = self.picture()
+            self.seen = self.n, [[(x, y) in lit for x in range(96)] for y in range(80)]
+        return self.seen[1]
 
     def small(self, top):
         g = self.grid()
@@ -134,30 +140,115 @@ class Game(Lab):
         return self.z("room") == 1 and self.z("step") == 0x80 and self.z("paper") == model.LINES and self.still()
 
     def still(self):
-        return not any(self.z(v) for v in ("goal", "left", "dl"))
+        return not any(self.z(v) for v in ("goal", "left", "dl", "again"))
 
     def dates(self, born, today):
         """Two dates straight into the RAM that keeps them, from the chart, and the chart again."""
-        keep = self.m.e3ram[2]
-        keep[0:6] = bytes([born.day, born.month, born.year - 1900, today.day, today.month, today.year - 1900])
+        self.keep(0, born)
+        self.keep(3, today)
         self.again()
 
-    def again(self):
-        """Through the reading, and today's chart afresh."""
-        while self.z("room"):
+    def keep(self, at, d):
+        self.m.e3ram[2][at:at + 3] = bytes([d.day, d.month, d.year - 1900])
+
+    def menu(self):
+        """On through the reading, to the menu. -> what is wrong with it, or None"""
+        while self.z("page") != 6:
             self.press(fire=True)
-            self.until(lambda: self.z("room") == 0 or not self.z("dl"))
-            assert self.z("page") or self.z("room") == 0, "the reading ended, and today did not come"
+            self.until(lambda: not self.z("dl"))
+        got = [self.small(r) for r in (50, 56, 62, 68, 74)]
+        inks = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
+        want = reading.menu(self.z("view") != 0)
+        ok = got == want and inks == [0x0E] + [0x1C if i == self.z("pick") else 0x06 for i in range(3)] + [0x1C]
+        return None if ok else f"the menu is {got} in {inks}, not {want}"
+
+    def choose(self, i):
+        bad = self.menu()
+        assert not bad, bad
+        while self.z("pick") != i:
+            self.press("D" if (i - self.z("pick")) % 3 == 1 else "U")
+        assert not self.menu(), self.menu()
+        self.press(fire=True)
+
+    def again(self):
+        """Through the reading and the menu, to today's chart."""
+        self.choose(1)
         self.printed()
 
-    def check_reading(self, born, day, today):
+    def today(self):
+        d, m, y = self.m.e3ram[2][3:6]
+        return D(1900 + y, m, d)
+
+    def friend(self, d):
+        """The chart for two, from any chart: the friend's birthday straight into the RAM, and past the question."""
+        self.keep(6, d)
+        self.choose(0)
+        self.until(lambda: self.z("who") == 2 and self.z("room") == 0)
+        while self.z("room") == 0:
+            self.press(fire=True)
+        self.printed()
+
+    def check_pair(self, w, born, friend, day):
+        """The chart for two and wave w, with `day` in the middle, and the lines under it. -> what is wrong, or None"""
+        rows, (name, period) = self.beam(), model.WAVES[w]
+        if self.z("view") != w + 1 or len(rows) != model.LINES:
+            return f"view {self.z('view')}, {len(rows)} lines"
+        for i, (x, shades) in enumerate(rows):
+            at = {o: model.place(4 * model.days(b, day) - (model.LINES // 2 - 2) + i, period) for o, b in (("m0", born), ("m1", friend), ("bl", friend))}
+            if x != at:
+                return f"{name} on line {i} is at {x}, not {at}"
+        bad = self.check_paper(rows, born, day)
+        want = [text(day)] + reading.pair_page(0, w, born, friend, day)
+        got = [self.small(r) for r in (50, 56, 62, 68)]
+        inks = [self.z(v) for v in ("inkT", "inkB", "inkF", "inkM")] + [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
+        c = COLOURS[w]
+        if inks != [0x0E, c, 0x0E, 0x0E, 0x0E, c, c, 0x0E, 0x1C]:
+            bad = bad or f"the colours are {inks}"
+        return bad or (f"{got}, not {want}" if got != want else None)
+
+    def check_gap(self, w, born, friend, day):
+        """What it says about the gap, and back. -> what is wrong, or None"""
+        self.press(fire=True)
+        self.until(lambda: not self.z("dl"))
+        got, want = [self.small(r) for r in (50, 56, 62, 68, 74)], reading.pair_page(5, w, born, friend, day)
+        inks = [self.z("zc", z) for z in (15, 21, 22, 23, 24)]
+        bad = None if got == want and inks == [COLOURS[w], 0x0E, 0x0E, 0x0E, 0x1C] else f"{got} in {inks}, not {want}"
+        bad = bad or self.menu()
+        self.press("L")
+        self.press("L")
+        self.until(lambda: not self.z("dl"))
+        name, period = model.WAVES[w]
+        self.two |= {(w, reading.kind(model.apart(model.gap(born, friend, period), period), period))}
+        return bad or self.check_pair(w, born, friend, day)
+
+    two = frozenset()
+
+    def wave(self, stick):
+        """Left or right, with a friend: another wave, on fresh paper."""
+        if stick:
+            self.press(stick)
+            self.until(lambda: self.z("step") != 0x80 or self.z("paper") != model.LINES, 5)
+        self.printed()
+
+    def drawn_heights(self):
+        """Held on the paper: how many days old the oldest of the three heights is. None if one is half drawn."""
+        born, day, worst = D(1900 + self.m.e3ram[2][2], self.m.e3ram[2][1], self.m.e3ram[2][0]), self.day(), 0
+        for i, (name, period) in enumerate(model.WAVES):
+            got = self.small(56 + 6 * i)
+            ages = [a for a in range(12) if got == f"{name} {model.says((model.days(born, day) - a) % period, period)}"]
+            if not ages:
+                return 99
+            worst = max(worst, ages[0])
+        return worst
+
+    def check_reading(self, born, day):
         """Every page about `day`, turned with fire or the stick, and back to the chart. -> what is wrong, or None"""
         n, words = model.days(born, day), []
         chart = [self.small(r) for r in (50, 56, 62, 68)]
         for k in range(1, 6):
             self.press(**({"fire": True} if k % 2 else {"stick": "R"}))
             self.until(lambda: not self.z("dl"))
-            want = reading.page(k, n, day == today)
+            want = reading.page(k, n)
             got = [self.small(r) for r in (50, 56, 62, 68, 74)]
             if got != want:
                 return f"page {k} on {day} is {got}, not {want}"
@@ -252,6 +343,22 @@ class Game(Lab):
             for o, (name, period) in zip(("m0", "m1", "bl"), model.WAVES):
                 if x[o] != model.place(t, period):
                     return f"{name} on line {i} is at {x[o]}, not {model.place(t, period)}"
+        bad = self.check_paper(rows, born, day)
+        if bad:
+            return bad
+        if self.small(50) != text(day):
+            return f"the date is {self.small(50)}, not {text(day)}"
+        for i, (name, period) in enumerate(model.WAVES):
+            want = f"{name} {model.says(n % period, period)}"
+            if self.small(56 + 6 * i) != want:
+                return f"{self.small(56 + 6 * i)}, not {want}"
+        return None
+
+    def check_paper(self, rows, born, day):
+        """Its shades, and the numbers beside the days."""
+        n = model.days(born, day)
+        for i, (_, shades) in enumerate(rows):
+            t = 4 * n - (model.LINES // 2 - 2) + i
             now = model.LINES // 2 - 2 <= i < model.LINES // 2 + 2
             ruled = t % 4 == 0
             want = (6 if now else 2 if ruled else 0, 8 | (4 if ruled else 2) if now else 4 if ruled else 2)
@@ -264,12 +371,6 @@ class Game(Lab):
                 label = model.label(before + 1, 0, G) if before % 2 == 0 else 0
             if self.numbers[i] != label:
                 return f"the number on line {i}, {d}, is {self.numbers[i]:02X}, not {label:02X}"
-        if self.small(50) != text(day):
-            return f"the date is {self.small(50)}, not {text(day)}"
-        for i, (name, period) in enumerate(model.WAVES):
-            want = f"{name} {model.says(n % period, period)}"
-            if self.small(56 + 6 * i) != want:
-                return f"{self.small(56 + 6 * i)}, not {want}"
         return None
 
 
@@ -310,7 +411,7 @@ def many(jobs):
     q = random.Random(str(jobs))
     for born, today in jobs:
         g.dates(born, today)
-        bad = g.check_chart(born, today) or g.check_reading(born, today, today)
+        bad = g.check_chart(born, today) or g.check_reading(born, today)
         day = today
         for stick in q.sample("UDLR", 2):
             last = lambda y, m: calendar.monthrange(y, m)[1]            # noqa: E731
@@ -321,10 +422,34 @@ def many(jobs):
             g.press(stick)
             g.until(g.still)
             bad = bad or (g.day() != day and f"{stick} went to {g.day()}, not {day}") or g.check_chart(born, day)
-        bad = bad or g.check_reading(born, day, today)
+        bad = bad or g.check_reading(born, day)
         out.append((not bad, f"{born} to {today}, then {day}" + (f"; NOT: {bad}" if bad else "")))
     g.finish(fin := [])
-    return out, fin, g.n, g.read
+    return out, fin, g.n, g.read, frozenset()
+
+
+def pairs_of(jobs):
+    """Two people, all three waves, moved about, and what it says of each."""
+    g, out = Game(), []
+    g.first_chart()
+    q = random.Random(str(jobs))
+    for born, friend, today in jobs:
+        g.dates(born, today)
+        g.friend(friend)
+        bad, day = None, today
+        for turn in q.choice(("0LL", "0RR")):
+            if turn != "0":
+                g.wave(turn)
+            w = g.z("view") - 1
+            bad = bad or g.check_pair(w, born, friend, day) or g.check_gap(w, born, friend, day)
+            stick = q.choice("UD")
+            day = max(born, min(LAST, day + datetime.timedelta(1 if stick == "D" else -1)))
+            g.press(stick)
+            g.until(g.still)
+            bad = bad or g.check_pair(w, born, friend, day)
+        out.append((not bad, f"{born} and {friend}, on {today}" + (f"; NOT: {bad}" if bad else "")))
+    g.finish(fin := [])
+    return out, fin, g.n, frozenset(), g.two
 
 
 def ways(_):
@@ -352,18 +477,75 @@ def ways(_):
     bad = g.check_chart(D(2000, 2, 29), g.day())
     out.append((bad is None, "and the chart is right there" + (f"; NOT: {bad}" if bad else "")))
     g.again()
-    out.append((g.day() == D(2000, 2, 29), "after the reading, fire goes back to today"))
-    for _ in range(6):
-        g.press(fire=True)
-    g.until(lambda: not g.z("dl"))
-    out.append((g.z("page") == 0 and g.z("room") == 1 and g.z("paper") == model.LINES, "and from today's reading, to the chart"))
+    out.append((g.day() == D(2000, 2, 29), "after the reading, the menu goes back to today"))
+    g.choose(1)
+    g.frames(3)
+    out.append((g.z("page") == 0 and g.z("room") == 1 and g.z("paper") == model.LINES, "and from today's reading, to the chart, with nothing printed again"))
+    g.again()
+    bad = g.check_chart(D(2000, 2, 29), D(2000, 2, 29))
+    out.append((bad is None, "which has its own words back" + (f"; NOT: {bad}" if bad else "")))
     lines = set()
     for _ in range(1100):
         g.frame()
         if not g.z("dl"):
             lines.add(g.z("head"))
     out.append((lines == {0, 1, 2, 3}, "four lines of help take turns"))
-    g.frames(5)
+    behind = 0
+    for i in range(200):                        # held, every line under the paper keeps up: none is more than a few days old
+        g.frame("D")
+        if i > 40 and g.drawn_heights() is not None:
+            behind = max(behind, g.drawn_heights())
+    g.until(g.still)
+    out.append((behind <= 4, f"the stick held for 200 frames: the words are never more than {behind} days behind"))
+    g.finish(fin := [])
+    return out, fin, g.n
+
+
+def ways_two(_):
+    """The menu, and the ways to a friend and back."""
+    g, out = Game(), []
+    g.first_chart()
+    g.dates(D(2000, 2, 29), D(2000, 2, 29))
+    g.choose(2)
+    g.ask()
+    out.append((g.z("who") == 0, "the menu's third line asks for another birthday"))
+    while g.z("who") == 0:
+        g.press(fire=True)
+    g.ask()
+    while g.z("room") == 0:
+        g.press(fire=True)
+    g.printed()
+    g.choose(0)
+    g.ask()
+    out.append((g.z("who") == 2 and g.small(0) == "YOUR FRIEND'S BIRTHDAY?" and g.middle().replace("O", "0") == "1 JAN 1980", "its first, for a friend's: " + g.middle()))
+    g.set(D(2000, 3, 1))
+    g.press(fire=True)
+    g.until(lambda: g.z("head") == g.sym["W_EARLY2"])
+    g.until(g.drawn)
+    out.append((g.small(0) == "THEY WERE NOT BORN YET!" and g.z("who") == 2 and g.middle().replace("O", "0") == "1 MAR 2000", "a friend born tomorrow: " + g.small(0)))
+    for _ in range(70):
+        g.frame(fire=True)
+    g.printed()
+    bad = g.check_chart(D(2000, 2, 29), D(2000, 2, 29))
+    out.append((bad is None and g.z("view") == 0, "fire held there: your own chart" + (f"; NOT: {bad}" if bad else "")))
+    g.choose(0)
+    g.ask()
+    g.set(D(1999, 12, 25))
+    g.press(fire=True)
+    g.printed()
+    for s, w in (("", 0), ("L", 2), ("L", 1), ("R", 2), ("R", 0)):
+        g.wave(s)
+        bad = g.check_pair(w, D(2000, 2, 29), D(1999, 12, 25), D(2000, 2, 29))
+        out.append((bad is None, f"you and a friend, {s or 'to begin with'}: {model.WAVES[w][0]}" + (f"; NOT: {bad}" if bad else "")))
+    lines = set()
+    for _ in range(1100):
+        g.frame()
+        if not g.z("dl"):
+            lines.add(g.small(74))
+    out.append((lines == {"UP, DOWN: A DAY", "LEFT, RIGHT: THE WAVE", "FIRE: READ THE GAP", "HOLD FIRE: START AGAIN"}, "and its own four lines of help"))
+    g.again()
+    bad = g.check_chart(D(2000, 2, 29), D(2000, 2, 29))
+    out.append((bad is None and g.z("view") == 0, "back to your chart" + (f"; NOT: {bad}" if bad else "")))
     for _ in range(70):
         g.frame(fire=True)
     g.ask()
@@ -394,8 +576,13 @@ def ways(_):
 
 def mash(seed):
     g, q = Game(), random.Random(seed)
-    g.ask()
-    while g.n < 2500:
+    if seed % 2:                                # half of them from the chart for two
+        g.first_chart()
+        g.friend(D(1990, 5, 5))
+    else:
+        g.ask()
+    end = g.n + 2500
+    while g.n < end:
         stick, fire = q.choice(["", "", "U", "D", "L", "R"]), q.random() < .3
         for _ in range(q.choice((1, 3, 8, 30))):
             g.frame(stick, fire, reset=q.random() < .001, select=q.random() < .001)
@@ -419,21 +606,36 @@ def main():
         left -= shows(n)
         a = some(FIRST, LAST - datetime.timedelta(n))
         pairs.append((a, a + datetime.timedelta(n)))
+    two, left = [(D(1980, 1, 1), D(1980, 1, 1), D(2027, 1, 1)), (LAST, FIRST, LAST), (FIRST, LAST, LAST)], {(w, k) for w in range(3) for k in range(4)}
+
+    def kinds(gap):
+        return {(w, reading.kind(model.apart(gap % p, p), p)) for w, (_, p) in enumerate(model.WAVES)}
+    left -= kinds(0)
+    while left:                                         # and people who between them have every gap there is a reading for
+        gap = max(q.sample(range(-20000, 20000), 3000), key=lambda n: len(kinds(n) & left))
+        left -= kinds(gap)
+        a = some(D(1960, 1, 1), D(2030, 1, 1))
+        b = a - datetime.timedelta(gap)
+        two.append((a, b, some(max(a, b), LAST)))
+    two += [(a, b, some(max(a, b), LAST)) for a, b in ((some(FIRST, LAST), some(FIRST, LAST)) for _ in range(6))]
     stick = [(D(1977, 9, 11), D(2026, 12, 30), False), (D(2000, 2, 29), D(2024, 2, 29), True), (FIRST, LAST, True), (D(1999, 12, 31), D(2000, 1, 9), True)]
     jobs = int(os.environ.get("JOBS", min(8, os.cpu_count() or 1)))
-    results, frames, count, read = [], [], 0, set()
+    results, frames, count, read, gaps = [], [], 0, set(), set()
     with ProcessPoolExecutor(jobs) as ex:
-        fs = [ex.submit(played, j) for j in stick] + [ex.submit(many, pairs[i::8]) for i in range(8)]
-        fs += [ex.submit(ways, 0)] + [ex.submit(mash, s) for s in range(4)]
+        fs = [ex.submit(ways, 0), ex.submit(ways_two, 0)] + [ex.submit(played, j) for j in stick] + [ex.submit(many, pairs[i::12]) for i in range(12)]
+        fs += [ex.submit(pairs_of, two[i::7]) for i in range(7)] + [ex.submit(mash, s) for s in range(4)]
         for f in fs:
             out, fin, n, *seen = f.result()
-            read = read.union(*seen)
+            if seen:
+                read |= seen[0]
+                gaps |= seen[1]
             results += out
             frames += fin
             count += n
     results.append((all(ok for ok, _ in frames), f"{len(fs)} games, {count} frames: 262 lines a frame, reads and writes in bounds, stack clear"
                     + "".join("; " + t for ok, t in frames if not ok)))
     results.append((len(read) == len(reading.READINGS), f"{len(read)} of {len(reading.READINGS)} readings came up on {len(pairs)} charts"))
+    results.append((len(gaps) == len(reading.TWO), f"{len(gaps)} of {len(reading.TWO)} for two people, on {len(two)} pairs"))
     report(results)
 
 

@@ -6,6 +6,7 @@ pics.inc     slice 1: the opening picture (96 dots by 36 rows) and the large dig
 words.inc    slice 2: the letters of the middle line (8 by 10) and every line of small words, 24 cells each
 tables.inc   the addresses the dates' room looks up, and the names of the words
 moves.inc    slice 4: how the three waves move from line to line, and where they are on each
+pairs.inc    slice 9: the moves again, each wave's for the left of the paper and for the right, for two people on one wave
 reading*.inc the readings, 28 to a slice, and what the reading's room looks up
 chart_tables.inc    what the chart's room looks up: the numbers beside the days, and how high a wave is
 A picture is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
@@ -49,12 +50,14 @@ BIG = {
 
 # Every line of small words, 24 cells. The three sums start at the left; the rest are centred.
 WORDS = [
-    ("BLANK", ""), ("BORN", "WHEN WERE YOU BORN?"), ("TODAY", "WHAT IS THE DATE TODAY?"), ("EARLY", "YOU WERE NOT BORN YET!"),
+    ("BLANK", ""), ("BORN", "WHEN WERE YOU BORN?"), ("TODAY", "WHAT IS THE DATE TODAY?"), ("FRIEND", "YOUR FRIEND'S BIRTHDAY?"),
+    ("EARLY", "YOU WERE NOT BORN YET!"), ("EARLY2", "THEY WERE NOT BORN YET!"),
     ("COUNT", "YOUR DAYS SO FAR"),
     ("HELP1", "UP, DOWN  CHANGE IT"), ("HELP2", "LEFT, RIGHT  MOVE"), ("HELP3", "FIRE  GO ON"), ("HELP4", "HOLD FIRE  GO BACK"),
     ("OVER1", "BODY|BY 23,    OVER"), ("OVER2", "FEELINGS|BY 28,    OVER"), ("OVER3", "MIND|BY 33,    OVER"),
     ("CHART1", "  BODY|"), ("CHART2", "  FEELINGS|"), ("CHART3", "  MIND|"),
     ("STICK1", "UP, DOWN: A DAY"), ("STICK2", "LEFT, RIGHT: A MONTH"), ("STICK3", "FIRE: READ THIS DAY"), ("STICK4", "HOLD FIRE: START AGAIN"),
+    ("PAIR2", "LEFT, RIGHT: THE WAVE"), ("PAIR3", "FIRE: READ THE GAP"),
 ]
 COLOURS = (0x46, 0xCA, 0x9A)            # body, feelings, mind: the lights on the cabinet's painting
 
@@ -117,6 +120,11 @@ def table(f, name, exprs):
             f.write("        .byte " + ",".join(f"{op}({e})" for e in exprs[i:i + 12]) + "\n")
 
 
+def heights(period):
+    """Each day's height, for the cartridge: bit 7 for down, and $7F for crossing."""
+    return [0x7F if h is None else (0x80 if h < 0 else 0) | abs(h) for h in (model.height(r, period) for r in range(period))]
+
+
 def chars(text):
     return [ord(c) for c in cells(text)]
 
@@ -162,9 +170,14 @@ def main(out):
         for name, period in model.WAVES:
             f.write(f"Place{name}\n")
             bytes_(f, model.places(period))
+    with new("pairs.inc") as f:
+        for name, period in model.WAVES:
+            for shades in ((0, 2), (2, 4)):
+                v = model.moves(period, shades)
+                bytes_(f, v + [0] * (256 - len(v)))
     for i in range(3):
         with new(f"reading{i}.inc") as f:
-            for three in reading.READINGS[i * 28:i * 28 + 28]:
+            for three in (reading.READINGS + reading.TWO)[i * 28:i * 28 + 28]:
                 for x in three:
                     bytes_(f, [ord(c) for c in line(x)])
     with new("reading_tables.inc") as f:
@@ -174,6 +187,15 @@ def main(out):
         f.write("NextAt                        ; and how many days until it crosses again\n")
         for _, period in model.WAVES:
             bytes_(f, [reading.next_crossing(r, period) for r in range(period)])
+        f.write("Tall                          ; how high each is, as in chart_tables.inc\n")
+        for _, period in model.WAVES:
+            bytes_(f, heights(period))
+        f.write("Cycle\n")
+        bytes_(f, [p for _, p in model.WAVES])
+        f.write("Quart                         ; two people this far apart are close,\n")
+        bytes_(f, [p // 4 for _, p in model.WAVES])
+        f.write("Most                          ; and this is as far as they can be\n")
+        bytes_(f, [p // 2 for _, p in model.WAVES])
         f.write("ByWave\n")
         bytes_(f, reading.BY_WAVE)
         f.write(f"TOGETHER = {model.TOGETHER}\nStateWord                     ; 12 cells each\n")
@@ -183,8 +205,9 @@ def main(out):
         for x, _ in model.WAVES:
             bytes_(f, [ord(c) for c in ("  " + cells(x)).ljust(12)])
         f.write("ReadLines\n")
-        for name, text in (("GO", "FIRE: GO ON"), ("TODAY", "FIRE: BACK TO TODAY"), ("CHART", "FIRE: BACK TO THE CHART"),
-                           ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
+        for name, text in (("GO", "FIRE: GO ON"), ("NEXT", "FIRE: WHAT NEXT?"),
+                           *zip(("WHAT", "FRIEND", "TODAY", "BIRTH", "PICK"), reading.menu(False)),
+                           *zip(("OTHER", "YOURS"), reading.menu(True)[1:]), ("DAY", "ALL THREE TOGETHER"), ("AGAIN", "ALL THREE START AGAIN")):
             f.write(f"RL_{name} = * - ReadLines\n")
             bytes_(f, [ord(c) for c in line(text)])
     with new("chart_tables.inc") as f:
@@ -192,8 +215,7 @@ def main(out):
         bytes_(f, [0] * 4 + [model.label(d, r, SMALL) for d in range(1, 32) for r in range(4)])
         f.write("HeightAt .byte 0, 23, 51\nHeight                        ; bit 7: down. $7F: crossing\n")
         for _, period in model.WAVES:
-            hs = [model.height(r, period) for r in range(period)]
-            bytes_(f, [0x7F if h is None else (0x80 if h < 0 else 0) | abs(h) for h in hs])
+            bytes_(f, heights(period))
         for name, text in (("SayUp", "UP          "), ("SayDown", "DOWN        "), ("SayCross", "CROSSING    ")):
             f.write(name + "\n")
             bytes_(f, [ord(c) for c in cells(text)[:12]])
