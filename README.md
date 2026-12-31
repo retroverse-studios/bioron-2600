@@ -29,7 +29,7 @@ A 64K cartridge of the 3E kind, on the studio's lab kit, which is copied into `k
 
 ## The family
 
-BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600) and [SABLON](https://github.com/retroverse-studios/sablon-2600), which are finished too. [RUNON](https://github.com/retroverse-studios/runon-2600) is still to come.
+BIORON is one of the Fortune Machines, with [NUMERON](https://github.com/retroverse-studios/numeron-2600), [ASTRON](https://github.com/retroverse-studios/astron-2600), [ARCANON](https://github.com/retroverse-studios/arcanon-2600), [HEXON](https://github.com/retroverse-studios/hexon-2600), [ESPERON](https://github.com/retroverse-studios/esperon-2600), [SABLON](https://github.com/retroverse-studios/sablon-2600) and [RUNON](https://github.com/retroverse-studios/runon-2600). All eight can be played.
 
 ## The page
 
