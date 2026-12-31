@@ -23,6 +23,10 @@ I asked what could follow NUMERON, ASTRON and ARCANON. When this one was suggest
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The people who worked out how to program it are.
 
+## The song
+
+*Your Ups and Downs*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the cartridge's manual, its readings and README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The fonts on the page are Limelight, by Eben Sorkin, and Alegreya Sans, by Juan Pablo del Peral. The machine's words in the book are in IBM Plex Mono, by Mike Abbink and Bold Monday. Wilhelm Fliess, Hermann Swoboda and Alfred Teltscher thought of the three cycles. The lab kit under the cartridge is this studio's own, made in the same way. dasm assembles the code. On the page the cartridge runs in [6502.ts](https://github.com/6502ts/6502.ts), an emulator by Christian Speckner. Casio’s Biolator, a calculator of the 1970s, and the arcade machines of the time did these sums long before this. The brief lists where the facts came from.
